@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情绪轮盘 · Feelings Wheel 互动日记与规律分析</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f6f4ef;
+      --bg-pattern: radial-gradient(#d8d3c8 1.15px, transparent 1.15px);
+      --bg-pattern-size: 18px 18px;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #efece4;
+      --bg-dock: rgba(255, 255, 255, 0.88);
+      --text-primary: #252836;
+      --text-secondary: #686d7d;
+      --text-muted: #989dab;
+      --border-color: rgba(37, 40, 54, 0.1);
+      --accent: #9b51e0;
+      --accent-soft: rgba(155, 81, 224, 0.12);
+      --accent-text: #ffffff;
+      --active-pill: #2f3545;
+      --active-pill-text: #ffffff;
+      --shadow-card: 0 8px 28px rgba(24, 28, 40, 0.06);
+      --shadow-dock: 0 12px 32px rgba(24, 28, 40, 0.14);
+      --radius-card: 20px;
+      --wheel-stroke: rgba(255, 255, 255, 0.72);
+    }
+
+    body[data-theme="midnight"] {
+      --bg-page: #0d121f;
+      --bg-pattern: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      --bg-pattern-size: 20px 20px;
+      --bg-surface: #161e31;
+      --bg-surface-2: #1f2940;
+      --bg-dock: rgba(22, 30, 49, 0.9);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: rgba(148, 163, 184, 0.14);
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+      --accent-text: #0f172a;
+      --active-pill: #a78bfa;
+      --active-pill-text: #0f172a;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-dock: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --wheel-stroke: rgba(13, 18, 31, 0.65);
+    }
+
+    body[data-theme="botanical"] {
+      --bg-page: #eff3ee;
+      --bg-pattern: radial-gradient(#c7d3c4 1.1px, transparent 1.1px);
+      --bg-pattern-size: 22px 22px;
+      --bg-surface: #fafcf9;
+      --bg-surface-2: #e4ebe2;
+      --bg-dock: rgba(250, 252, 249, 0.92);
+      --text-primary: #1f3328;
+      --text-secondary: #4e6758;
+      --text-muted: #7f9687;
+      --border-color: rgba(31, 51, 40, 0.1);
+      --accent: #2f7a58;
+      --accent-soft: rgba(47, 122, 88, 0.12);
+      --accent-text: #ffffff;
+      --active-pill: #1f4d38;
+      --active-pill-text: #ffffff;
+      --shadow-card: 0 8px 26px rgba(31, 51, 40, 0.06);
+      --shadow-dock: 0 12px 32px rgba(31, 51, 40, 0.14);
+      --wheel-stroke: rgba(250, 252, 249, 0.78);
+    }
+
+    body[data-theme="sunset"] {
+      --bg-page: #fdf5ec;
+      --bg-pattern: radial-gradient(#ead3bc 1.15px, transparent 1.15px);
+      --bg-pattern-size: 18px 18px;
+      --bg-surface: #fffbf6;
+      --bg-surface-2: #f7eadc;
+      --bg-dock: rgba(255, 251, 246, 0.92);
+      --text-primary: #3a261d;
+      --text-secondary: #7a5c4d;
+      --text-muted: #a6897a;
+      --border-color: rgba(58, 38, 29, 0.1);
+      --accent: #d95d39;
+      --accent-soft: rgba(217, 93, 57, 0.13);
+      --accent-text: #ffffff;
+      --active-pill: #3a261d;
+      --active-pill-text: #ffffff;
+      --shadow-card: 0 8px 26px rgba(58, 38, 29, 0.06);
+      --shadow-dock: 0 12px 32px rgba(58, 38, 29, 0.15);
+      --wheel-stroke: rgba(255, 251, 246, 0.75);
+    }
+
+    body[data-theme="morandi"] {
+      --bg-page: #f2f0f4;
+      --bg-pattern: linear-gradient(to right, rgba(110, 102, 122, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(110, 102, 122, 0.05) 1px, transparent 1px);
+      --bg-pattern-size: 24px 24px;
+      --bg-surface: #fbfafc;
+      --bg-surface-2: #e7e3ec;
+      --bg-dock: rgba(251, 250, 252, 0.92);
+      --text-primary: #2f2b38;
+      --text-secondary: #686274;
+      --text-muted: #9892a3;
+      --border-color: rgba(47, 43, 56, 0.1);
+      --accent: #7a6896;
+      --accent-soft: rgba(122, 104, 150, 0.13);
+      --accent-text: #ffffff;
+      --active-pill: #4b425c;
+      --active-pill-text: #ffffff;
+      --shadow-card: 0 8px 26px rgba(47, 43, 56, 0.06);
+      --shadow-dock: 0 12px 32px rgba(47, 43, 56, 0.14);
+      --wheel-stroke: rgba(251, 250, 252, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-page);
+      background-image: var(--bg-pattern);
+      background-size: var(--bg-pattern-size);
+      color: var(--text-primary);
+      transition: background-color 0.28s ease, color 0.28s ease;
+      min-height: 100vh;
+      padding-bottom: 104px;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+    }
+
+    .floating-dock {
+      background-color: var(--bg-dock);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-dock);
+    }
+
+    .wheel-slice {
+      cursor: pointer;
+      stroke: var(--wheel-stroke);
+      stroke-width: 1.1;
+    }
+
+    .wheel-slice:hover {
+      filter: brightness(1.06);
+    }
+
+    .wheel-slice.dimmed {
+      opacity: 0.42;
+    }
+
+    .has-selection .wheel-slice:not(.selected) {
+      opacity: 0.72;
+    }
+
+    .wheel-slice.selected {
+      opacity: 1 !important;
+    }
+
+    .wheel-label {
+      pointer-events: none;
+      user-select: none;
+      font-weight: 600;
+      fill: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-underline {
+      position: relative;
+    }
+
+    .tab-underline.active::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: -1px;
+      height: 2.5px;
+      border-radius: 99px;
+      background-color: var(--accent);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body data-theme="paper">
+  <!-- Top App Bar -->
+  <header class="max-w-6xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm" style="background: var(--accent); color: var(--accent-text);">
+        <i data-lucide="aperture" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">情绪轮盘 <span class="text-xs font-medium opacity-70">Feelings Wheel</span></h1>
+        <p class="text-xs" style="color: var(--text-secondary);">觉察此刻 · 记录轨迹 · 发现情绪规律</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-lang-toggle" class="px-2.5 py-1.5 rounded-xl text-xs font-medium surface-subtle flex items-center gap-1.5 hover:opacity-85 transition" title="切换轮盘文字语言">
+        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+        <span id="lang-label">纯中文</span>
+      </button>
+      <button id="btn-quick-theme" class="px-3 py-1.5 rounded-xl text-xs font-medium surface-subtle flex items-center gap-1.5 hover:opacity-85 transition" title="切换外观方案">
+        <i data-lucide="palette" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+        <span class="hidden sm:inline">外观方案</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 pt-2">
+    <!-- ==================== VIEW 1: WHEEL (CHECK-IN) ==================== -->
+    <section id="view-wheel" class="space-y-4 animate-pop">
+      <!-- Greeting & Week Strip Card -->
+      <div class="surface-card p-4 sm:p-5">
+        <div class="text-center mb-3">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight" style="color: var(--accent);">今天感觉怎么样？</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">选择日期与时段，点击情绪轮盘记录当下感受</p>
+        </div>
+
+        <!-- Week Navigation -->
+        <div class="flex items-center justify-between max-w-lg mx-auto mb-3 gap-2">
+          <button id="btn-prev-week" class="p-1.5 rounded-lg hover:opacity-75 surface-subtle" aria-label="上一周">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="week-range-label" class="text-xs font-semibold tracking-wider uppercase" style="color: var(--text-secondary);">本周 · 2026年12月</span>
+            <button id="btn-toggle-month" type="button" class="px-2 py-0.5 rounded-full text-[11px] font-semibold surface-subtle hover:opacity-80 inline-flex items-center gap-1" style="color: var(--accent);">
+              <i data-lucide="calendar-days" class="w-3 h-3"></i>
+              <span id="btn-month-text">月历</span>
+            </button>
+          </div>
+          <button id="btn-next-week" class="p-1.5 rounded-lg hover:opacity-75 surface-subtle" aria-label="下一周">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 7-Day Strip (with Lunar / Holiday / Workday) -->
+        <div id="week-strip" class="grid grid-cols-7 gap-1 sm:gap-2 max-w-xl mx-auto mb-3"></div>
+
+        <!-- Expandable Full Month Calendar -->
+        <div id="month-calendar-drawer" class="hidden max-w-xl mx-auto mb-4 p-3 sm:p-4 rounded-2xl surface-subtle space-y-3 animate-pop">
+          <div class="flex items-center justify-between">
+            <button id="btn-prev-month" type="button" class="p-1.5 rounded-lg surface-card hover:opacity-80" aria-label="上一月">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            </button>
+            <div class="flex items-center gap-2">
+              <span id="month-cal-title" class="text-xs sm:text-sm font-bold">2026年12月</span>
+              <button id="btn-cal-today" type="button" class="px-2 py-0.5 rounded-full text-[11px] font-semibold surface-card hover:opacity-80" style="color: var(--accent);">回到今天</button>
+            </div>
+            <button id="btn-next-month" type="button" class="p-1.5 rounded-lg surface-card hover:opacity-80" aria-label="下一月">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold" style="color: var(--text-muted);">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span style="color: #E56B55;">六</span><span style="color: #E56B55;">日</span>
+          </div>
+          <div id="month-cal-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- Time of Day Tabs -->
+        <div class="grid grid-cols-3 max-w-lg mx-auto border-b" style="border-color: var(--border-color);">
+          <button data-slot="morning" class="slot-tab tab-underline py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="sunrise" class="w-4 h-4"></i>
+            <span>早晨</span>
+          </button>
+          <button data-slot="afternoon" class="slot-tab tab-underline py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+            <span>下午</span>
+          </button>
+          <button data-slot="evening" class="slot-tab tab-underline py-2.5 flex flex-col sm:flex-row items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+            <span>晚上</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Wheel + Editor Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Interactive Wheel Card -->
+        <div class="lg:col-span-7 surface-card p-3 sm:p-5 flex flex-col items-center">
+          <!-- Wheel Toolbar -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="relative flex-1 min-w-[170px]">
+              <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+              <input id="wheel-search" type="text" placeholder="搜索情绪词 (如: 焦虑、感恩、平静)..." class="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs surface-subtle focus:outline-none focus:ring-2" style="--tw-ring-color: var(--accent);" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-rotate-left" class="p-1.5 rounded-lg surface-subtle hover:opacity-80" title="逆时针旋转">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-rotate-right" class="p-1.5 rounded-lg surface-subtle hover:opacity-80" title="顺时针旋转">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-view-mode" class="px-2.5 py-1 rounded-lg text-xs font-semibold surface-subtle hover:opacity-80 flex items-center gap-1" title="切换四分之一放大视图 / 全景视图">
+                <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                <span id="view-mode-label">全景</span>
+              </button>
+              <button id="btn-zoom-reset" class="px-2 py-1 rounded-lg text-xs font-medium surface-subtle hover:opacity-80" title="重置视角">
+                重置
+              </button>
+            </div>
+          </div>
+
+          <!-- Wheel Design Style Switcher -->
+          <div id="wheel-style-bar" class="w-full flex flex-wrap items-center gap-1.5 mb-2.5"></div>
+
+          <!-- Live Hover Breadcrumb -->
+          <div id="hover-breadcrumb" class="w-full min-h-[32px] px-3 py-1.5 rounded-xl surface-subtle flex items-center justify-between text-xs mb-2">
+            <span style="color: var(--text-secondary);">按住轮盘可拖动旋转 · 点击任意层级选择情绪</span>
+            <span id="hover-ring-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
+          </div>
+
+          <!-- SVG Feelings Wheel Container -->
+          <div id="wheel-stage" class="w-full max-w-[540px] aspect-square relative flex items-center justify-center overflow-hidden rounded-3xl surface-subtle" style="box-shadow: inset 0 2px 14px rgba(0,0,0,0.06);">
+            <svg id="feelings-wheel-svg" viewBox="-24 -474 498 498" class="w-full h-full select-none" style="touch-action: none; cursor: grab;"></svg>
+          </div>
+        </div>
+
+        <!-- Selected & Record Panel -->
+        <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-4">
+          <!-- Selected Date & Count Header -->
+          <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-color);">
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="panel-day-num" class="text-3xl font-extrabold leading-none">13</span>
+                <div>
+                  <div id="panel-weekday" class="text-sm font-semibold">星期日</div>
+                  <div id="panel-month-year" class="text-xs" style="color: var(--text-secondary);">2026年12月 · 晚上</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs" style="color: var(--text-secondary);">已选情绪</div>
+              <div id="selected-count" class="text-2xl font-extrabold" style="color: var(--accent);">0</div>
+            </div>
+          </div>
+
+          <!-- Selected Emotion Chips -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold" style="color: var(--text-secondary);">当前选择的情绪词</span>
+              <button id="btn-clear-selected" class="text-xs hover:underline hidden" style="color: var(--accent);">清空已选</button>
+            </div>
+            <div id="selected-chips" class="flex flex-wrap gap-1.5 min-h-[42px] p-2.5 rounded-xl surface-subtle">
+              <span class="text-xs self-center" style="color: var(--text-muted);">尚未选择，请在左侧轮盘点选 1~6 个情绪词</span>
+            </div>
+          </div>
+
+          <!-- Intensity Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="intensity-slider" class="text-xs font-semibold" style="color: var(--text-secondary);">情绪强度</label>
+              <span id="intensity-label" class="text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">3 / 5 · 中等</span>
+            </div>
+            <input id="intensity-slider" type="range" min="1" max="5" value="3" class="w-full cursor-pointer" style="accent-color: var(--accent);" />
+            <div class="flex justify-between text-[11px] mt-0.5" style="color: var(--text-muted);">
+              <span>轻微</span><span>较弱</span><span>中等</span><span>强烈</span><span>极强</span>
+            </div>
+          </div>
+
+          <!-- Context Tags -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold" style="color: var(--text-secondary);">关联场景 / 触发因素</span>
+              <button id="btn-manage-tags" type="button" class="text-xs font-medium flex items-center gap-1 hover:underline" style="color: var(--accent);">
+                <i data-lucide="sliders-horizontal" class="w-3 h-3"></i> 编辑与配色
+              </button>
+            </div>
+            <div id="context-tags-picker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Journal Note -->
+          <div>
+            <label for="journal-note" class="text-xs font-semibold block mb-1.5" style="color: var(--text-secondary);">简短日记 / 发生了什么？</label>
+            <textarea id="journal-note" rows="3" placeholder="写下此刻的想法、事件或身体感受..." class="w-full p-3 rounded-xl text-sm surface-subtle focus:outline-none focus:ring-2 resize-none" style="--tw-ring-color: var(--accent);"></textarea>
+          </div>
+
+          <!-- Save Action -->
+          <div class="flex items-center gap-2 pt-1">
+            <button id="btn-save-entry" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold shadow-sm hover:opacity-90 transition flex items-center justify-center gap-2" style="background: var(--accent); color: var(--accent-text);">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span id="btn-save-text">保存这条情绪记录</span>
+            </button>
+          </div>
+
+          <!-- Existing entries for this date/slot preview -->
+          <div id="slot-existing-preview" class="hidden pt-2 border-t space-y-2" style="border-color: var(--border-color);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TIMELINE ==================== -->
+    <section id="view-timeline" class="hidden space-y-4 animate-pop">
+      <div class="surface-card p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">情绪时间线</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">按时间回溯每一次情绪记录与场景上下文</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="timeline-filter-core" class="px-3 py-1.5 rounded-xl text-xs surface-subtle focus:outline-none">
+              <option value="all">全部核心情绪</option>
+            </select>
+            <select id="timeline-filter-slot" class="px-3 py-1.5 rounded-xl text-xs surface-subtle focus:outline-none">
+              <option value="all">全部时段</option>
+              <option value="morning">早晨</option>
+              <option value="afternoon">下午</option>
+              <option value="evening">晚上</option>
+            </select>
+            <input id="timeline-search" type="text" placeholder="搜索笔记或标签..." class="px-3 py-1.5 rounded-xl text-xs surface-subtle focus:outline-none w-40 sm:w-48" />
+          </div>
+        </div>
+      </div>
+
+      <div id="timeline-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: SUMMARY ==================== -->
+    <section id="view-summary" class="hidden space-y-4 animate-pop">
+      <div class="surface-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">情绪总结</h2>
+          <p class="text-xs" style="color: var(--text-secondary);">情绪分布、高频词汇与强度变化趋势</p>
+        </div>
+        <div class="inline-flex p-1 rounded-xl surface-subtle gap-1">
+          <button data-range="7" class="range-btn px-3 py-1 rounded-lg text-xs font-medium transition">近 7 天</button>
+          <button data-range="14" class="range-btn px-3 py-1 rounded-lg text-xs font-medium transition">近 14 天</button>
+          <button data-range="all" class="range-btn px-3 py-1 rounded-lg text-xs font-medium transition">全部记录</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="summary-kpis"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="surface-card p-4 sm:p-5">
+          <h3 class="text-sm font-bold mb-1">核心情绪占比</h3>
+          <p class="text-xs mb-3" style="color: var(--text-secondary);">7 大核心情绪的出现频率分布</p>
+          <div class="relative h-64">
+            <canvas id="chart-core-dist"></canvas>
+          </div>
+        </div>
+
+        <div class="surface-card p-4 sm:p-5">
+          <h3 class="text-sm font-bold mb-1">情绪强度趋势</h3>
+          <p class="text-xs mb-3" style="color: var(--text-secondary);">每日平均情绪强度与正负向能量走向</p>
+          <div class="relative h-64">
+            <canvas id="chart-intensity-trend"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Specific Emotions -->
+      <div class="surface-card p-4 sm:p-5">
+        <h3 class="text-sm font-bold mb-1">最常出现的具体情绪词</h3>
+        <p class="text-xs mb-3" style="color: var(--text-secondary);">高频细分情绪词排行</p>
+        <div id="top-emotions-bars" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: PATTERNS ==================== -->
+    <section id="view-patterns" class="hidden space-y-4 animate-pop">
+      <div class="surface-card p-4 sm:p-5">
+        <h2 class="text-lg sm:text-xl font-bold">规律与洞察</h2>
+        <p class="text-xs" style="color: var(--text-secondary);">从时段节律、星期周期与触发标签中发现你的情绪模式</p>
+      </div>
+
+      <!-- Auto Insights -->
+      <div id="pattern-insights" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+      <!-- Time of Day & Weekday Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="surface-card p-4 sm:p-5">
+          <h3 class="text-sm font-bold mb-1">早 / 午 / 晚 时段情绪分布</h3>
+          <p class="text-xs mb-3" style="color: var(--text-secondary);">不同时间段最常出现的情绪类型对比</p>
+          <div class="relative h-64">
+            <canvas id="chart-slot-pattern"></canvas>
+          </div>
+        </div>
+
+        <div class="surface-card p-4 sm:p-5">
+          <h3 class="text-sm font-bold mb-1">星期几的情绪节律</h3>
+          <p class="text-xs mb-3" style="color: var(--text-secondary);">周一至周日的平均情绪强度与记录次数</p>
+          <div class="relative h-64">
+            <canvas id="chart-weekday-pattern"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trigger Tag Correlation -->
+      <div class="surface-card p-4 sm:p-5">
+        <h3 class="text-sm font-bold mb-1">触发因素与情绪关联</h3>
+        <p class="text-xs mb-3" style="color: var(--text-secondary);">每个生活场景标签最常伴随的情绪</p>
+        <div id="tag-correlations" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: APPEARANCE & DATA ==================== -->
+    <section id="view-appearance" class="hidden space-y-4 animate-pop">
+      <div class="surface-card p-4 sm:p-5">
+        <h2 class="text-lg sm:text-xl font-bold">外观方案与数据管理</h2>
+        <p class="text-xs" style="color: var(--text-secondary);">自由切换界面主题、轮盘配色方案，并管理你的本地日记数据</p>
+      </div>
+
+      <!-- Theme Cards -->
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">界面外观主题</h3>
+        <div id="theme-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Wheel Design Styles -->
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">轮盘几何造型与创意设计</h3>
+        <div id="wheel-style-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Wheel Palette Mode -->
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">轮盘色彩风格</h3>
+        <div id="palette-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Data Management -->
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold">数据导入导出与示例</h3>
+        <p class="text-xs" style="color: var(--text-secondary);">所有记录均保存在浏览器本地（localStorage），你可以随时导出备份或载入示例数据体验完整统计。</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-json" class="px-3.5 py-2 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85 flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 导出 JSON 备份
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> 导入 JSON 数据
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-load-demo" class="px-3.5 py-2 rounded-xl text-xs font-semibold surface-subtle hover:opacity-85 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 恢复 14 天示例数据
+          </button>
+          <button id="btn-clear-all" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 surface-subtle hover:opacity-85 flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 清空全部记录
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Dock (Feelings Wheel App Style) -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 floating-dock rounded-full px-2.5 py-2 flex items-center gap-1 sm:gap-2">
+    <button data-view="wheel" class="nav-btn px-3 sm:px-4 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition">
+      <i data-lucide="aperture" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">轮盘</span>
+    </button>
+    <button data-view="timeline" class="nav-btn px-3 sm:px-4 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition">
+      <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">时间线</span>
+    </button>
+    <button data-view="summary" class="nav-btn px-3 sm:px-4 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition">
+      <i data-lucide="pie-chart" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">总结</span>
+    </button>
+    <button data-view="patterns" class="nav-btn px-3 sm:px-4 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition">
+      <i data-lucide="activity" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">规律</span>
+    </button>
+    <button data-view="appearance" class="nav-btn px-3 sm:px-4 py-2 rounded-full flex items-center gap-1.5 text-xs font-semibold transition">
+      <i data-lucide="palette" class="w-4 h-4"></i>
+      <span class="hidden sm:inline">外观</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition-all" style="background: var(--active-pill); color: var(--active-pill-text);"></div>
+
+  <!-- Confirmation Modal (Replaces native confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="surface-card max-w-sm w-full p-5 space-y-4 animate-pop">
+      <h3 id="confirm-title" class="text-base font-bold">确认操作</h3>
+      <p id="confirm-desc" class="text-xs leading-relaxed" style="color: var(--text-secondary);"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel" class="px-3.5 py-1.5 rounded-xl text-xs font-medium surface-subtle">取消</button>
+        <button id="confirm-ok" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-red-600 text-white">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tag Manager Modal -->
+  <div id="tag-manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4">
+    <div class="surface-card max-w-md w-full p-5 space-y-4 animate-pop max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">管理关联场景与颜色</h3>
+          <p class="text-xs" style="color: var(--text-secondary);">可添加、修改名称、自定义颜色或删除标签</p>
+        </div>
+        <button id="btn-close-tag-modal" type="button" class="p-1.5 rounded-lg surface-subtle hover:opacity-80" aria-label="关闭">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Add New Tag -->
+      <div class="p-3 rounded-2xl surface-subtle space-y-2.5">
+        <div class="flex items-center gap-2">
+          <input id="new-tag-color" type="color" value="#9b51e0" class="w-8 h-8 rounded-lg border-0 p-0 cursor-pointer bg-transparent shrink-0" title="选择自定义颜色" />
+          <input id="new-tag-name" type="text" maxlength="12" placeholder="输入新场景名称 (如: 冥想、咖啡)..." class="flex-1 px-3 py-1.5 rounded-xl text-xs surface-card focus:outline-none" />
+          <button id="btn-add-tag" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0" style="background: var(--accent); color: var(--accent-text);">添加</button>
+        </div>
+        <div id="new-tag-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- Existing Tags List -->
+      <div id="tag-manager-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-color);">
+        <button id="btn-reset-tags" type="button" class="text-xs hover:underline" style="color: var(--text-secondary);">恢复默认标签</button>
+        <button id="btn-done-tag-modal" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold" style="background: var(--active-pill); color: var(--active-pill-text);">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. FEELINGS WHEEL DATA ====================
+    const WHEEL_DATA = [
+      {
+        id: "happy", zh: "开心", en: "Happy", valence: 1,
+        palettes: {
+          classic: ["#E56B55", "#EC826E", "#F19886"],
+          pastel:  ["#F4A29E", "#F7B7B4", "#FAD0CE"],
+          morandi: ["#C88476", "#D29A8E", "#DCB0A6"]
+        },
+        children: [
+          { id: "playful", zh: "玩乐", en: "Playful", children: [
+            { id: "aroused", zh: "热情", en: "Aroused" },
+            { id: "cheeky", zh: "俏皮", en: "Cheeky" }
+          ]},
+          { id: "content", zh: "满足", en: "Content", children: [
+            { id: "free", zh: "自由", en: "Free" },
+            { id: "joyful", zh: "喜悦", en: "Joyful" }
+          ]},
+          { id: "interested", zh: "感兴趣", en: "Interested", children: [
+            { id: "curious", zh: "好奇", en: "Curious" },
+            { id: "inquisitive", zh: "求知", en: "Inquisitive" }
+          ]},
+          { id: "proud", zh: "自豪", en: "Proud", children: [
+            { id: "successful", zh: "成功", en: "Successful" },
+            { id: "confident", zh: "自信", en: "Confident" }
+          ]},
+          { id: "accepted", zh: "被接纳", en: "Accepted", children: [
+            { id: "respected", zh: "被尊重", en: "Respected" },
+            { id: "valued", zh: "被重视", en: "Valued" }
+          ]},
+          { id: "powerful", zh: "有力量", en: "Powerful", children: [
+            { id: "courageous", zh: "勇敢", en: "Courageous" },
+            { id: "creative", zh: "有创意", en: "Creative" }
+          ]},
+          { id: "peaceful", zh: "平静", en: "Peaceful", children: [
+            { id: "loving", zh: "充满爱", en: "Loving" },
+            { id: "thankful", zh: "感恩", en: "Thankful" }
+          ]},
+          { id: "trusting", zh: "信任", en: "Trusting", children: [
+            { id: "sensitive", zh: "细腻", en: "Sensitive" },
+            { id: "intimate", zh: "亲密", en: "Intimate" }
+          ]}
+        ]
+      },
+      {
+        id: "surprised", zh: "惊讶", en: "Surprised", valence: 0.3,
+        palettes: {
+          classic: ["#F29F58", "#F5B173", "#F8C28F"],
+          pastel:  ["#F7C58E", "#F9D2A8", "#FBDFC1"],
+          morandi: ["#D4A373", "#DDB58D", "#E5C7A8"]
+        },
+        children: [
+          { id: "excited", zh: "兴奋", en: "Excited", children: [
+            { id: "energetic", zh: "精力充沛", en: "Energetic" },
+            { id: "eager", zh: "热切", en: "Eager" }
+          ]},
+          { id: "amazed", zh: "惊叹", en: "Amazed", children: [
+            { id: "awe", zh: "敬畏", en: "Awe" },
+            { id: "astonished", zh: "震惊", en: "Astonished" }
+          ]},
+          { id: "confused", zh: "困惑", en: "Confused", children: [
+            { id: "perplexed", zh: "迷茫", en: "Perplexed" },
+            { id: "disillusioned", zh: "幻灭", en: "Disillusioned" }
+          ]},
+          { id: "startled", zh: "受惊", en: "Startled", children: [
+            { id: "dismayed", zh: "愕然", en: "Dismayed" },
+            { id: "shocked", zh: "震撼", en: "Shocked" }
+          ]}
+        ]
+      },
+      {
+        id: "bad", zh: "低落", en: "Bad", valence: -0.7,
+        palettes: {
+          classic: ["#6EB2A4", "#86C0B4", "#9ECEC4"],
+          pastel:  ["#9CD3C8", "#B2DFD6", "#C8EAE3"],
+          morandi: ["#7EA09A", "#93B0AB", "#A8C0BC"]
+        },
+        children: [
+          { id: "tired", zh: "疲惫", en: "Tired", children: [
+            { id: "unfocused", zh: "走神", en: "Unfocused" },
+            { id: "sleepy", zh: "困倦", en: "Sleepy" }
+          ]},
+          { id: "stressed", zh: "有压力", en: "Stressed", children: [
+            { id: "overwhelmed", zh: "不堪重负", en: "Overwhelmed" },
+            { id: "out_of_control", zh: "失控", en: "Out of control" }
+          ]},
+          { id: "busy", zh: "忙碌", en: "Busy", children: [
+            { id: "pressured", zh: "紧迫", en: "Pressured" },
+            { id: "rushed", zh: "仓促", en: "Rushed" }
+          ]},
+          { id: "bored", zh: "无聊", en: "Bored", children: [
+            { id: "indifferent", zh: "冷漠", en: "Indifferent" },
+            { id: "apathetic", zh: "麻木", en: "Apathetic" }
+          ]}
+        ]
+      },
+      {
+        id: "fearful", zh: "恐惧", en: "Fearful", valence: -0.8,
+        palettes: {
+          classic: ["#79B473", "#8FC28A", "#A6CF9F"],
+          pastel:  ["#A6D49F", "#B9DFB4", "#CCEAC8"],
+          morandi: ["#86A37E", "#9BB394", "#AFC3AA"]
+        },
+        children: [
+          { id: "scared", zh: "害怕", en: "Scared", children: [
+            { id: "helpless", zh: "无助", en: "Helpless" },
+            { id: "frightened", zh: "惊恐", en: "Frightened" }
+          ]},
+          { id: "anxious", zh: "焦虑", en: "Anxious", children: [
+            { id: "worried", zh: "担忧", en: "Worried" },
+            { id: "nervous", zh: "紧张", en: "Nervous" }
+          ]},
+          { id: "insecure", zh: "缺乏安全感", en: "Insecure", children: [
+            { id: "inadequate", zh: "自卑", en: "Inadequate" },
+            { id: "inferior", zh: "不如人", en: "Inferior" }
+          ]},
+          { id: "weak", zh: "脆弱", en: "Weak", children: [
+            { id: "worthless", zh: "无价值感", en: "Worthless" },
+            { id: "insignificant", zh: "渺小", en: "Insignificant" }
+          ]}
+        ]
+      },
+      {
+        id: "angry", zh: "愤怒", en: "Angry", valence: -0.9,
+        palettes: {
+          classic: ["#D96B84", "#E18499", "#E99DAE"],
+          pastel:  ["#EA9DAE", "#F0B2C0", "#F6C8D2"],
+          morandi: ["#B97A88", "#C6909C", "#D4A6B0"]
+        },
+        children: [
+          { id: "let_down", zh: "失望", en: "Let down", children: [
+            { id: "betrayed", zh: "被背叛", en: "Betrayed" },
+            { id: "resentful", zh: "怨恨", en: "Resentful" }
+          ]},
+          { id: "frustrated", zh: "挫败", en: "Frustrated", children: [
+            { id: "infuriated", zh: "激怒", en: "Infuriated" },
+            { id: "annoyed", zh: "烦躁", en: "Annoyed" }
+          ]},
+          { id: "bitter", zh: "尖酸", en: "Bitter", children: [
+            { id: "indignant", zh: "愤慨", en: "Indignant" },
+            { id: "violated", zh: "被冒犯", en: "Violated" }
+          ]},
+          { id: "mad", zh: "恼火", en: "Mad", children: [
+            { id: "furious", zh: "狂怒", en: "Furious" },
+            { id: "jealous", zh: "嫉妒", en: "Jealous" }
+          ]}
+        ]
+      },
+      {
+        id: "disgusted", zh: "厌恶", en: "Disgusted", valence: -0.8,
+        palettes: {
+          classic: ["#9181B8", "#A497C5", "#B7ADD2"],
+          pastel:  ["#B6A8D6", "#C6BBE0", "#D6CEEA"],
+          morandi: ["#8F85A3", "#A299B3", "#B5AEC3"]
+        },
+        children: [
+          { id: "disapproving", zh: "不赞同", en: "Disapproving", children: [
+            { id: "judgmental", zh: "苛责", en: "Judgmental" },
+            { id: "embarrassed", zh: "尴尬", en: "Embarrassed" }
+          ]},
+          { id: "disappointed", zh: "失落", en: "Disappointed", children: [
+            { id: "appalled", zh: "惊骇", en: "Appalled" },
+            { id: "revolted", zh: "反感", en: "Revolted" }
+          ]},
+          { id: "awful", zh: "糟糕透顶", en: "Awful", children: [
+            { id: "nauseated", zh: "恶心", en: "Nauseated" },
+            { id: "detestable", zh: "讨厌", en: "Detestable" }
+          ]},
+          { id: "repelled", zh: "排斥", en: "Repelled", children: [
+            { id: "hesitant", zh: "犹豫抗拒", en: "Hesitant" },
+            { id: "horrified", zh: "厌烦", en: "Horrified" }
+          ]}
+        ]
+      },
+      {
+        id: "sad", zh: "悲伤", en: "Sad", valence: -0.85,
+        palettes: {
+          classic: ["#6896C8", "#81A8D2", "#99BADC"],
+          pastel:  ["#96BCE3", "#ABC9E9", "#C0D7EF"],
+          morandi: ["#778FA8", "#8EA2B8", "#A5B5C7"]
+        },
+        children: [
+          { id: "lonely", zh: "孤独", en: "Lonely", children: [
+            { id: "isolated", zh: "被孤立", en: "Isolated" },
+            { id: "abandoned", zh: "被抛弃", en: "Abandoned" }
+          ]},
+          { id: "vulnerable", zh: "敏感脆弱", en: "Vulnerable", children: [
+            { id: "victimized", zh: "委屈", en: "Victimized" },
+            { id: "fragile", zh: "易碎", en: "Fragile" }
+          ]},
+          { id: "guilty", zh: "内疚", en: "Guilty", children: [
+            { id: "ashamed", zh: "羞愧", en: "Ashamed" },
+            { id: "remorseful", zh: "懊悔", en: "Remorseful" }
+          ]},
+          { id: "depressed", zh: "沮丧", en: "Depressed", children: [
+            { id: "empty", zh: "空虚", en: "Empty" },
+            { id: "inferior_sad", zh: "消沉", en: "Downcast" }
+          ]}
+        ]
+      }
+    ];
+
+    const DEFAULT_TAGS = [
+      { id: "t_work", name: "工作", color: "#5B7CFA" },
+      { id: "t_study", name: "学习", color: "#38BDF8" },
+      { id: "t_social", name: "人际", color: "#F472B6" },
+      { id: "t_family", name: "家庭", color: "#FB923C" },
+      { id: "t_sport", name: "运动", color: "#34D399" },
+      { id: "t_sleep", name: "睡眠", color: "#818CF8" },
+      { id: "t_weather", name: "天气", color: "#60A5FA" },
+      { id: "t_food", name: "美食", color: "#FBBF24" },
+      { id: "t_alone", name: "独处", color: "#A78BFA" },
+      { id: "t_fun", name: "娱乐", color: "#EC4899" }
+    ];
+    const TAG_PRESET_COLORS = ["#E56B55", "#FB923C", "#FBBF24", "#34D399", "#6EB2A4", "#38BDF8", "#5B7CFA", "#9B51E0", "#F472B6", "#64748B"];
+    const SLOT_META = {
+      morning: { label: "早晨", icon: "sunrise" },
+      afternoon: { label: "下午", icon: "sun" },
+      evening: { label: "晚上", icon: "moon" }
+    };
+
+    const THEMES = [
+      { id: "paper", name: "纸感微点", desc: "柔和米白点阵，还原经典手账质感", bg: "#f6f4ef", card: "#ffffff", accent: "#9b51e0" },
+      { id: "midnight", name: "静谧深空", desc: "深邃夜幕蓝灰，适合夜间安静复盘", bg: "#0d121f", card: "#161e31", accent: "#a78bfa" },
+      { id: "botanical", name: "森林晨露", desc: "浅鼠尾草绿调，自然舒缓的呼吸感", bg: "#eff3ee", card: "#fafcf9", accent: "#2f7a58" },
+      { id: "sunset", name: "日落暖橘", desc: "暖杏色与陶土橘，温暖治愈的氛围", bg: "#fdf5ec", card: "#fffbf6", accent: "#d95d39" },
+      { id: "morandi", name: "莫兰迪柔雾", desc: "低饱和灰紫网格，克制雅致的极简风", bg: "#f2f0f4", card: "#fbfafc", accent: "#7a6896" }
+    ];
+
+    const WHEEL_STYLES = [
+      { id: "classic", name: "经典全彩", icon: "circle-dot", desc: "无缝同心圆扇区，清晰直观的传统心理学情绪轮" },
+      { id: "cyber", name: "赛博霓虹", icon: "zap", desc: "黑曜石底盘与荧光绿外弧，高能炫彩的未来终端感" },
+      { id: "industrial", name: "工业金属", icon: "cog", desc: "拉丝钛银拨号盘质感、双圈凹槽与金属指拨挡片" },
+      { id: "petal", name: "几何花瓣", icon: "flower-2", desc: "尖瓣对称莲花造型，三层渐进色带如花朵绽放" },
+      { id: "wood", name: "古代木轮", icon: "compass", desc: "胡桃木纹同心雕刻轮盘，嵌金刻线与古风盘心" },
+      { id: "dopamine", name: "多巴胺软糖", icon: "sparkles", desc: "粉紫3D光泽糖果盘，柔光霓虹胶囊与立体指针" },
+      { id: "astro", name: "复古天文", icon: "moon-star", desc: "羊皮纸与海军蓝金星象仪，交错行星轨道与罗盘玫瑰" }
+    ];
+
+    const PALETTES = [
+      { id: "classic", name: "经典鲜明", desc: "高辨识度的原生情绪轮盘色彩", swatches: ["#E56B55", "#F29F58", "#6EB2A4", "#79B473", "#D96B84", "#9181B8", "#6896C8"] },
+      { id: "pastel", name: "柔和马卡龙", desc: "轻盈低刺眼的温柔粉彩色系", swatches: ["#F4A29E", "#F7C58E", "#9CD3C8", "#A6D49F", "#EA9DAE", "#B6A8D6", "#96BCE3"] },
+      { id: "morandi", name: "莫兰迪高级灰", desc: "沉稳内敛的低饱和艺术色调", swatches: ["#C88476", "#D4A373", "#7EA09A", "#86A37E", "#B97A88", "#8F85A3", "#778FA8"] }
+    ];
+
+    const EMOTION_MAP = {};
+    WHEEL_DATA.forEach(core => {
+      EMOTION_MAP[core.id] = { ...core, level: 1, coreId: core.id, pathZh: [core.zh], pathEn: [core.en] };
+      core.children.forEach(mid => {
+        EMOTION_MAP[mid.id] = { ...mid, level: 2, coreId: core.id, valence: core.valence, pathZh: [core.zh, mid.zh], pathEn: [core.en, mid.en] };
+        mid.children.forEach(leaf => {
+          EMOTION_MAP[leaf.id] = { ...leaf, level: 3, coreId: core.id, valence: core.valence, pathZh: [core.zh, mid.zh, leaf.zh], pathEn: [core.en, mid.en, leaf.en] };
+        });
+      });
+    });
+
+    // ==================== 2. STATE & STORAGE ====================
+    const STORAGE_KEY_ENTRIES = "fw_journal_entries_v1";
+    const STORAGE_KEY_PREFS = "fw_user_prefs_v1";
+    const STORAGE_KEY_TAGS = "fw_context_tags_v1";
+    const TODAY_STR = "2026-12-13";
+
+    let state = {
+      activeView: "wheel",
+      selectedDate: TODAY_STR,
+      weekOffset: 0,
+      monthCalOpen: false,
+      calYear: 2026,
+      calMonth: 11, // 0-indexed: 11 = December
+      selectedSlot: "evening",
+      selectedEmotions: [],
+      intensity: 3,
+      selectedTags: [],
+      tags: [],
+      searchQuery: "",
+      wheelRotation: 0,
+      wheelViewMode: "quarter",
+      langMode: "zh",
+      summaryRange: "14",
+      prefs: {
+        theme: "paper",
+        palette: "classic",
+        wheelStyle: "classic"
+      },
+      entries: []
+    };
+
+    function createDemoEntries() {
+      return [
+        { id: "e1", date: "2026-12-13", slot: "morning", emotions: ["peaceful", "thankful"], intensity: 4, tags: ["睡眠", "天气"], note: "周日早起阳光很好，喝了杯手冲咖啡，心情很踏实。" },
+        { id: "e2", date: "2026-12-12", slot: "evening", emotions: ["joyful", "loving"], intensity: 5, tags: ["美食", "人际"], note: "和老朋友一起吃晚饭聊了很久，感觉被理解也被支持。" },
+        { id: "e3", date: "2026-12-12", slot: "afternoon", emotions: ["curious", "creative"], intensity: 4, tags: ["独处", "娱乐"], note: "逛书店看到一本有意思的设计书，突然有了新灵感。" },
+        { id: "e4", date: "2026-12-11", slot: "evening", emotions: ["tired", "sleepy"], intensity: 3, tags: ["工作", "睡眠"], note: "周五晚上终于把这周的收尾工作做完，虽然很累但松了口气。" },
+        { id: "e5", date: "2026-12-11", slot: "morning", emotions: ["pressured", "anxious"], intensity: 4, tags: ["工作"], note: "早会前还在赶方案细节，有点紧迫感。" },
+        { id: "e6", date: "2026-12-10", slot: "afternoon", emotions: ["confident", "successful"], intensity: 4, tags: ["工作", "人际"], note: "项目汇报比预期顺利很多，团队反馈很积极。" },
+        { id: "e7", date: "2026-12-09", slot: "evening", emotions: ["energetic", "free"], intensity: 4, tags: ["运动"], note: "下班去夜跑了5公里，出汗后整个人神清气爽。" },
+        { id: "e8", date: "2026-12-09", slot: "morning", emotions: ["unfocused", "bored"], intensity: 2, tags: ["睡眠", "工作"], note: "昨晚睡得有点晚，上午注意力不太集中。" },
+        { id: "e9", date: "2026-12-08", slot: "evening", emotions: ["lonely", "fragile"], intensity: 3, tags: ["独处", "天气"], note: "外面下起小雨，一个人待在房间里有点想家。" },
+        { id: "e10", date: "2026-12-07", slot: "morning", emotions: ["overwhelmed", "worried"], intensity: 4, tags: ["工作", "学习"], note: "周一早上看到待办清单有点喘不过气。" },
+        { id: "e11", date: "2026-12-06", slot: "afternoon", emotions: ["content", "peaceful"], intensity: 4, tags: ["家庭", "美食"], note: "和家人一起做了顿午饭，平淡又温暖。" },
+        { id: "e12", date: "2026-12-05", slot: "evening", emotions: ["frustrated", "annoyed"], intensity: 3, tags: ["人际"], note: "沟通时产生了一点小误会，情绪上来了几分钟。" },
+        { id: "e13", date: "2026-12-04", slot: "afternoon", emotions: ["inquisitive", "excited"], intensity: 4, tags: ["学习"], note: "研究了一个新工具，越看越觉得有趣。" },
+        { id: "e14", date: "2026-12-02", slot: "evening", emotions: ["thankful", "respected"], intensity: 5, tags: ["工作", "人际"], note: "收到同事真诚的感谢，觉得最近的付出都很值得。" }
+      ];
+    }
+
+    function loadState() {
+      try {
+        const savedPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
+        if (savedPrefs) {
+          state.prefs = { ...state.prefs, ...JSON.parse(savedPrefs) };
+        }
+        const savedTags = localStorage.getItem(STORAGE_KEY_TAGS);
+        if (savedTags) {
+          state.tags = JSON.parse(savedTags);
+        } else {
+          state.tags = DEFAULT_TAGS.map(t => ({ ...t }));
+          localStorage.setItem(STORAGE_KEY_TAGS, JSON.stringify(state.tags));
+        }
+        const savedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+        if (savedEntries) {
+          state.entries = JSON.parse(savedEntries);
+        } else {
+          state.entries = createDemoEntries();
+          localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(state.entries));
+        }
+      } catch (e) {
+        state.tags = DEFAULT_TAGS.map(t => ({ ...t }));
+        state.entries = createDemoEntries();
+      }
+      applyTheme(state.prefs.theme, false);
+    }
+
+    function saveEntries() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(state.entries));
+      } catch (e) {}
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(state.prefs));
+      } catch (e) {}
+    }
+
+    function saveTags() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TAGS, JSON.stringify(state.tags));
+      } catch (e) {}
+    }
+
+    function getTagColor(tagName) {
+      const found = state.tags.find(t => t.name === tagName);
+      return found ? found.color : null;
+    }
+
+    // ==================== 3. HELPERS ====================
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function openConfirm(title, desc, onConfirm) {
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-desc").textContent = desc;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      const okBtn = document.getElementById("confirm-ok");
+      const cancelBtn = document.getElementById("confirm-cancel");
+      const close = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+      okBtn.onclick = () => { close(); onConfirm(); };
+      cancelBtn.onclick = close;
+    }
+
+    // ==================== CHINA HOLIDAYS, SOLAR TERMS & LUNAR ====================
+    const CN_STATUTORY = {
+      // 2026 国务院办公厅官方放假调休安排
+      "2026-01-01": { type: "rest", name: "元旦" }, "2026-01-02": { type: "rest" }, "2026-01-03": { type: "rest" },
+      "2026-01-04": { type: "work", name: "调休上班" },
+      "2026-02-14": { type: "work", name: "调休上班" },
+      "2026-02-15": { type: "rest" }, "2026-02-16": { type: "rest", name: "除夕" }, "2026-02-17": { type: "rest", name: "春节" },
+      "2026-02-18": { type: "rest" }, "2026-02-19": { type: "rest" }, "2026-02-20": { type: "rest" },
+      "2026-02-21": { type: "rest" }, "2026-02-22": { type: "rest" }, "2026-02-23": { type: "rest" },
+      "2026-02-28": { type: "work", name: "调休上班" },
+      "2026-04-04": { type: "rest" }, "2026-04-05": { type: "rest", name: "清明" }, "2026-04-06": { type: "rest" },
+      "2026-05-01": { type: "rest", name: "劳动节" }, "2026-05-02": { type: "rest" }, "2026-05-03": { type: "rest" },
+      "2026-05-04": { type: "rest" }, "2026-05-05": { type: "rest" },
+      "2026-05-09": { type: "work", name: "调休上班" },
+      "2026-06-19": { type: "rest", name: "端午" }, "2026-06-20": { type: "rest" }, "2026-06-21": { type: "rest" },
+      "2026-09-20": { type: "work", name: "调休上班" },
+      "2026-09-25": { type: "rest", name: "中秋" }, "2026-09-26": { type: "rest" }, "2026-09-27": { type: "rest" },
+      "2026-10-01": { type: "rest", name: "国庆" }, "2026-10-02": { type: "rest" }, "2026-10-03": { type: "rest" },
+      "2026-10-04": { type: "rest" }, "2026-10-05": { type: "rest" }, "2026-10-06": { type: "rest" }, "2026-10-07": { type: "rest" },
+      "2026-10-10": { type: "work", name: "调休上班" },
+      // 2027 国务院办公厅官方放假调休安排
+      "2027-01-01": { type: "rest", name: "元旦" }, "2027-01-02": { type: "rest" }, "2027-01-03": { type: "rest" },
+      "2027-01-31": { type: "work", name: "调休上班" },
+      "2027-02-05": { type: "rest", name: "除夕" }, "2027-02-06": { type: "rest", name: "春节" },
+      "2027-02-07": { type: "rest" }, "2027-02-08": { type: "rest" }, "2027-02-09": { type: "rest" },
+      "2027-02-10": { type: "rest" }, "2027-02-11": { type: "rest" }, "2027-02-12": { type: "rest" }, "2027-02-13": { type: "rest" },
+      "2027-02-14": { type: "work", name: "调休上班" },
+      "2027-04-03": { type: "rest" }, "2027-04-04": { type: "rest" }, "2027-04-05": { type: "rest", name: "清明" },
+      "2027-05-01": { type: "rest", name: "劳动节" }, "2027-05-02": { type: "rest" }, "2027-05-03": { type: "rest" },
+      "2027-05-04": { type: "rest" }, "2027-05-05": { type: "rest" },
+      "2027-05-08": { type: "work", name: "调休上班" },
+      "2027-06-09": { type: "rest", name: "端午" },
+      "2027-09-15": { type: "rest", name: "中秋" },
+      "2027-09-26": { type: "work", name: "调休上班" },
+      "2027-10-01": { type: "rest", name: "国庆" }, "2027-10-02": { type: "rest" }, "2027-10-03": { type: "rest" },
+      "2027-10-04": { type: "rest" }, "2027-10-05": { type: "rest" }, "2027-10-06": { type: "rest" }, "2027-10-07": { type: "rest" },
+      "2027-10-09": { type: "work", name: "调休上班" }
+    };
+
+    const CN_SOLAR_TERMS_2026 = {
+      "2026-01-05": "小寒", "2026-01-20": "大寒", "2026-02-04": "立春", "2026-02-18": "雨水",
+      "2026-03-05": "惊蛰", "2026-03-20": "春分", "2026-04-05": "清明", "2026-04-20": "谷雨",
+      "2026-05-05": "立夏", "2026-05-21": "小满", "2026-06-05": "芒种", "2026-06-21": "夏至",
+      "2026-07-07": "小暑", "2026-07-23": "大暑", "2026-08-07": "立秋", "2026-08-23": "处暑",
+      "2026-09-07": "白露", "2026-09-23": "秋分", "2026-10-08": "寒露", "2026-10-23": "霜降",
+      "2026-11-07": "立冬", "2026-11-22": "小雪", "2026-12-07": "大雪", "2026-12-22": "冬至"
+    };
+
+    const CN_FIXED_FESTIVALS = {
+      "02-14": "情人节", "03-08": "妇女节", "05-04": "青年节",
+      "06-01": "儿童节", "09-10": "教师节", "12-24": "平安夜", "12-25": "圣诞节", "12-31": "跨年夜"
+    };
+
+    const LUNAR_DAY_NAMES = [
+      "", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+      "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+      "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+    ];
+
+    function getLunarInfo(date) {
+      try {
+        const fmt = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", { month: "long", day: "numeric" });
+        const parts = fmt.formatToParts(date);
+        const mPart = parts.find(p => p.type === "month")?.value || "";
+        const dPart = Number(parts.find(p => p.type === "day")?.value || 0);
+        const dStr = LUNAR_DAY_NAMES[dPart] || (dPart ? String(dPart) : "");
+        return {
+          month: mPart,
+          day: dStr,
+          short: dPart === 1 ? mPart : dStr,
+          full: `${mPart}${dStr}`
+        };
+      } catch (e) {
+        return { month: "", day: "", short: "", full: "" };
+      }
+    }
+
+    function getChinaDayMeta(dateStr) {
+      const d = parseDate(dateStr);
+      const mmdd = dateStr.slice(5);
+      const stat = CN_STATUTORY[dateStr] || null;
+      const solarTerm = CN_SOLAR_TERMS_2026[dateStr] || null;
+      const fixedFest = CN_FIXED_FESTIVALS[mmdd] || null;
+      const lunar = getLunarInfo(d);
+
+      // Traditional lunar festivals
+      let lunarFest = null;
+      if (lunar.month === "正月" && lunar.day === "十五") lunarFest = "元宵";
+      else if (lunar.month === "七月" && lunar.day === "初七") lunarFest = "七夕";
+      else if (lunar.month === "九月" && lunar.day === "初九") lunarFest = "重阳";
+      else if (lunar.month === "腊月" && lunar.day === "初八") lunarFest = "腊八";
+
+      const festival = (stat && stat.name && stat.type === "rest" ? stat.name : null) || lunarFest || solarTerm || fixedFest;
+      const subLabel = festival || lunar.short || "";
+      const isHighlight = Boolean(festival);
+      return {
+        badge: stat ? stat.type : null, // "rest" | "work" | null
+        badgeLabel: stat ? (stat.type === "rest" ? "休" : "班") : null,
+        festival,
+        solarTerm,
+        lunarFull: lunar.full,
+        subLabel,
+        isHighlight
+      };
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    const WEEKDAYS_ZH = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+    function getEmotionColor(emotionId) {
+      const em = EMOTION_MAP[emotionId];
+      if (!em) return "#999";
+      const core = WHEEL_DATA.find(c => c.id === em.coreId);
+      const pal = core.palettes[state.prefs.palette] || core.palettes.classic;
+      return pal[em.level - 1] || pal[0];
+    }
+
+    function applyTheme(themeId, persist = true) {
+      state.prefs.theme = themeId;
+      document.body.setAttribute("data-theme", themeId);
+      if (persist) savePrefs();
+      if (state.activeView === "summary") renderSummary();
+      if (state.activeView === "patterns") renderPatterns();
+    }
+
+    // ==================== 4. SVG FEELINGS WHEEL RENDERER ====================
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function describeArcSlice(rInner, rOuter, startAngle, endAngle) {
+      const p1 = polarToCartesian(0, 0, rOuter, endAngle);
+      const p2 = polarToCartesian(0, 0, rOuter, startAngle);
+      const p3 = polarToCartesian(0, 0, rInner, startAngle);
+      const p4 = polarToCartesian(0, 0, rInner, endAngle);
+      const largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+      return [
+        "M", p1.x, p1.y,
+        "A", rOuter, rOuter, 0, largeArc, 0, p2.x, p2.y,
+        "L", p3.x, p3.y,
+        "A", rInner, rInner, 0, largeArc, 1, p4.x, p4.y,
+        "Z"
+      ].join(" ");
+    }
+
+    function describePetalSlice(rInner, rOuter, startAngle, endAngle, padDeg, bulge) {
+      const sA = startAngle + padDeg;
+      const eA = endAngle - padDeg;
+      if (eA <= sA) return describeArcSlice(rInner, rOuter, startAngle, endAngle);
+      const midA = (sA + eA) / 2;
+      const p1 = polarToCartesian(0, 0, rOuter, eA);
+      const p2 = polarToCartesian(0, 0, rOuter, sA);
+      const pCtrl = polarToCartesian(0, 0, rOuter + bulge, midA);
+      const p3 = polarToCartesian(0, 0, rInner, sA);
+      const p4 = polarToCartesian(0, 0, rInner, eA);
+      const largeArc = eA - sA <= 180 ? "0" : "1";
+      return [
+        "M", p1.x.toFixed(2), p1.y.toFixed(2),
+        "Q", pCtrl.x.toFixed(2), pCtrl.y.toFixed(2), p2.x.toFixed(2), p2.y.toFixed(2),
+        "L", p3.x.toFixed(2), p3.y.toFixed(2),
+        "A", rInner, rInner, 0, largeArc, 1, p4.x.toFixed(2), p4.y.toFixed(2),
+        "Z"
+      ].join(" ");
+    }
+
+    function renderWheelStyleBar() {
+      const bar = document.getElementById("wheel-style-bar");
+      if (!bar) return;
+      bar.innerHTML = `<span class="text-[11px] font-semibold shrink-0 mr-1" style="color: var(--text-muted);">造型:</span>`;
+      const cur = state.prefs.wheelStyle || "classic";
+      WHEEL_STYLES.forEach(st => {
+        const active = cur === st.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 inline-flex items-center gap-1 transition";
+        btn.style.background = active ? "var(--active-pill)" : "var(--bg-surface-2)";
+        btn.style.color = active ? "var(--active-pill-text)" : "var(--text-secondary)";
+        btn.innerHTML = `<i data-lucide="${st.icon}" class="w-3 h-3"></i><span>${st.name}</span>`;
+        btn.onclick = () => {
+          state.prefs.wheelStyle = st.id;
+          savePrefs();
+          renderWheelStyleBar();
+          renderWheel();
+          if (state.activeView === "appearance") renderAppearance();
+          lucide.createIcons();
+          showToast(`轮盘造型已切换为「${st.name}」`);
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function describePointedPetalSlice(rIn, rOutBase, startA, endA, coreMidA, coreHalfSpan, bulge) {
+      // Smoothly taper outer radius to a sharp lotus peak at coreMidA
+      const steps = 6;
+      const outerPts = [];
+      for (let i = 0; i <= steps; i++) {
+        const a = startA + ((endA - startA) * i) / steps;
+        const distNorm = Math.min(1, Math.abs(a - coreMidA) / Math.max(1, coreHalfSpan));
+        const r = rOutBase + bulge * Math.pow(1 - distNorm, 1.45);
+        const p = polarToCartesian(0, 0, r, a);
+        outerPts.push(`${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+      }
+      const pInStart = polarToCartesian(0, 0, rIn, startA);
+      const pInEnd = polarToCartesian(0, 0, rIn, endA);
+      const largeArc = endA - startA <= 180 ? "0" : "1";
+      return [
+        `M ${outerPts[0]}`,
+        ...outerPts.slice(1).map(pt => `L ${pt}`),
+        `L ${pInEnd.x.toFixed(2)},${pInEnd.y.toFixed(2)}`,
+        `A ${rIn} ${rIn} 0 ${largeArc} 0 ${pInStart.x.toFixed(2)},${pInStart.y.toFixed(2)}`,
+        "Z"
+      ].join(" ");
+    }
+
+    function renderWheel() {
+      const svg = document.getElementById("feelings-wheel-svg");
+      svg.innerHTML = "";
+      const isQuarter = state.wheelViewMode === "quarter";
+      svg.setAttribute("viewBox", isQuarter ? "-24 -474 498 498" : "-464 -464 928 928");
+      const modeLabel = document.getElementById("view-mode-label");
+      if (modeLabel) modeLabel.textContent = isQuarter ? "全景" : "1/4放大";
+      const style = state.prefs.wheelStyle || "classic";
+      svg.classList.toggle("has-selection", state.selectedEmotions.length > 0);
+
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      defs.innerHTML = `
+        <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="5" result="blur" />
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.24"/>
+        </filter>
+        <filter id="wheel-shadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="4" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.22"/>
+        </filter>
+        <filter id="wood-grain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04 0.35" numOctaves="3" result="noise"/>
+          <feColorMatrix type="matrix" values="0.25 0 0 0 0.18  0.18 0 0 0 0.11  0.10 0 0 0 0.06  0 0 0 0.28 0" in="noise" result="coloredNoise"/>
+          <feComposite operator="in" in2="SourceGraphic"/>
+        </filter>
+        <linearGradient id="metal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#D6D3CB"/>
+          <stop offset="45%" stop-color="#B8B4AA"/>
+          <stop offset="75%" stop-color="#ECEAE4"/>
+          <stop offset="100%" stop-color="#9A968C"/>
+        </linearGradient>
+        <radialGradient id="dopamine-bg" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#F3D9FA"/>
+          <stop offset="55%" stop-color="#D7B4E8"/>
+          <stop offset="100%" stop-color="#A882C4"/>
+        </radialGradient>
+        <radialGradient id="cyber-bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#111827"/>
+          <stop offset="80%" stop-color="#090D16"/>
+          <stop offset="100%" stop-color="#030508"/>
+        </radialGradient>
+        <radialGradient id="astro-bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FAF6EB"/>
+          <stop offset="85%" stop-color="#EFE7D3"/>
+          <stop offset="100%" stop-color="#E2D5B8"/>
+        </radialGradient>
+      `;
+      svg.appendChild(defs);
+
+      const totalLeaves = WHEEL_DATA.reduce((acc, c) => acc + c.children.reduce((a, m) => a + m.children.length, 0), 0);
+      const degPerLeaf = 360 / totalLeaves;
+
+      const gMain = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      gMain.setAttribute("id", "wheel-main-group");
+      gMain.setAttribute("transform", `rotate(${state.wheelRotation})`);
+      gMain.setAttribute("filter", "url(#wheel-shadow)");
+      svg.appendChild(gMain);
+
+      // Style-specific base backdrop discs
+      if (style === "cyber") {
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bg.setAttribute("cx", "0"); bg.setAttribute("cy", "0"); bg.setAttribute("r", "454");
+        bg.setAttribute("fill", "url(#cyber-bg)");
+        gMain.appendChild(bg);
+
+        // Two glowing neon-green outer arcs like reference 1
+        [[-55, 65], [125, 245]].forEach(([a1, a2]) => {
+          const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          arc.setAttribute("d", describeArcSlice(442, 452, a1, a2));
+          arc.setAttribute("fill", "#39FF14");
+          arc.setAttribute("filter", "url(#neon-glow)");
+          gMain.appendChild(arc);
+        });
+      } else if (style === "industrial") {
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bg.setAttribute("cx", "0"); bg.setAttribute("cy", "0"); bg.setAttribute("r", "454");
+        bg.setAttribute("fill", "url(#metal-grad)");
+        bg.setAttribute("stroke", "#4B5058");
+        bg.setAttribute("stroke-width", "4");
+        gMain.appendChild(bg);
+      } else if (style === "wood") {
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bg.setAttribute("cx", "0"); bg.setAttribute("cy", "0"); bg.setAttribute("r", "452");
+        bg.setAttribute("fill", "#4A3423");
+        bg.setAttribute("stroke", "#2A1C12");
+        bg.setAttribute("stroke-width", "5");
+        gMain.appendChild(bg);
+      } else if (style === "dopamine") {
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bg.setAttribute("cx", "0"); bg.setAttribute("cy", "0"); bg.setAttribute("r", "452");
+        bg.setAttribute("fill", "url(#dopamine-bg)");
+        bg.setAttribute("filter", "url(#soft-shadow)");
+        gMain.appendChild(bg);
+      } else if (style === "astro") {
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bg.setAttribute("cx", "0"); bg.setAttribute("cy", "0"); bg.setAttribute("r", "452");
+        bg.setAttribute("fill", "url(#astro-bg)");
+        bg.setAttribute("stroke", "#1D2B44");
+        bg.setAttribute("stroke-width", "3");
+        gMain.appendChild(bg);
+
+        // Alternating navy & gold zodiac outer ring
+        for (let i = 0; i < 28; i++) {
+          const sA = (i * 360) / 28;
+          const eA = ((i + 1) * 360) / 28;
+          const seg = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          seg.setAttribute("d", describeArcSlice(426, 448, sA, eA));
+          seg.setAttribute("fill", i % 2 === 0 ? "#1D2B44" : "#C9A14A");
+          seg.setAttribute("stroke", "#FAF6EB");
+          seg.setAttribute("stroke-width", "0.8");
+          gMain.appendChild(seg);
+        }
+
+        // Elliptical orbital lines
+        [0, 60, 120].forEach(rot => {
+          const ell = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+          ell.setAttribute("cx", "0"); ell.setAttribute("cy", "0");
+          ell.setAttribute("rx", "355"); ell.setAttribute("ry", "195");
+          ell.setAttribute("fill", "none");
+          ell.setAttribute("stroke", "#1D2B44");
+          ell.setAttribute("stroke-opacity", "0.22");
+          ell.setAttribute("stroke-width", "1.1");
+          ell.setAttribute("transform", `rotate(${rot})`);
+          gMain.appendChild(ell);
+        });
+      }
+
+      const query = state.searchQuery.trim().toLowerCase();
+      let currentAngle = 0;
+
+      const rings = style === "petal"
+        ? { r1In: 24, r1Out: 142, r2In: 142, r2Out: 266, r3In: 266, r3Out: 382 }
+        : style === "astro"
+          ? { r1In: 48, r1Out: 150, r2In: 158, r2Out: 278, r3In: 286, r3Out: 418 }
+          : style === "cyber"
+            ? { r1In: 62, r1Out: 154, r2In: 164, r2Out: 282, r3In: 292, r3Out: 432 }
+            : style === "industrial"
+              ? { r1In: 56, r1Out: 152, r2In: 162, r2Out: 282, r3In: 292, r3Out: 436 }
+              : style === "wood"
+                ? { r1In: 54, r1Out: 152, r2In: 158, r2Out: 282, r3In: 288, r3Out: 438 }
+                : style === "dopamine"
+                  ? { r1In: 64, r1Out: 156, r2In: 166, r2Out: 284, r3In: 294, r3Out: 436 }
+                  : { r1In: 32, r1Out: 152, r2In: 152, r2Out: 285, r3In: 285, r3Out: 445 };
+
+      WHEEL_DATA.forEach(core => {
+        const coreLeaves = core.children.reduce((a, m) => a + m.children.length, 0);
+        const coreSpan = coreLeaves * degPerLeaf;
+        const coreStart = currentAngle;
+        const coreEnd = coreStart + coreSpan;
+        const coreMid = (coreStart + coreEnd) / 2;
+        const coreHalf = coreSpan / 2;
+        const pal = core.palettes[state.prefs.palette] || core.palettes.classic;
+
+        appendSlice(gMain, core.id, rings.r1In, rings.r1Out, coreStart, coreEnd, pal[0], core, 1, query, style, coreMid, coreHalf);
+
+        let midStart = coreStart;
+        core.children.forEach(mid => {
+          const midLeaves = mid.children.length;
+          const midSpan = midLeaves * degPerLeaf;
+          const midEnd = midStart + midSpan;
+
+          appendSlice(gMain, mid.id, rings.r2In, rings.r2Out, midStart, midEnd, pal[1], mid, 2, query, style, coreMid, coreHalf);
+
+          let leafStart = midStart;
+          mid.children.forEach(leaf => {
+            const leafEnd = leafStart + degPerLeaf;
+            appendSlice(gMain, leaf.id, rings.r3In, rings.r3Out, leafStart, leafEnd, pal[2], leaf, 3, query, style, coreMid, coreHalf);
+            leafStart = leafEnd;
+          });
+          midStart = midEnd;
+        });
+
+        currentAngle = coreEnd;
+      });
+
+      // Style-specific centerpiece & overlays
+      if (style === "cyber") {
+        // Glowing neon-green dot ring inside hub
+        for (let i = 0; i < 16; i++) {
+          const p = polarToCartesian(0, 0, 44, (i * 360) / 16);
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", p.x.toFixed(1)); dot.setAttribute("cy", p.y.toFixed(1));
+          dot.setAttribute("r", "3.8");
+          dot.setAttribute("fill", "#39FF14");
+          dot.setAttribute("filter", "url(#neon-glow)");
+          gMain.appendChild(dot);
+        }
+      } else if (style === "industrial") {
+        // Metallic finger-stop hook at bottom right (like rotary phone dial)
+        const hook = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hook.setAttribute("d", "M 185 265 Q 250 325 220 395 L 195 375 Q 210 330 165 280 Z");
+        hook.setAttribute("fill", "url(#metal-grad)");
+        hook.setAttribute("stroke", "#3A3F47");
+        hook.setAttribute("stroke-width", "2.5");
+        hook.setAttribute("filter", "url(#soft-shadow)");
+        svg.appendChild(hook);
+
+        const hub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hub.setAttribute("cx", "0"); hub.setAttribute("cy", "0"); hub.setAttribute("r", String(rings.r1In));
+        hub.setAttribute("fill", "#F5F3EC");
+        hub.setAttribute("stroke", "#4B5058");
+        hub.setAttribute("stroke-width", "4");
+        svg.appendChild(hub);
+      } else if (style === "wood") {
+        const hub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hub.setAttribute("cx", "0"); hub.setAttribute("cy", "0"); hub.setAttribute("r", String(rings.r1In));
+        hub.setAttribute("fill", "#5A3F2B");
+        hub.setAttribute("stroke", "#2A1C12");
+        hub.setAttribute("stroke-width", "3.5");
+        svg.appendChild(hub);
+
+        const inlay = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        inlay.setAttribute("d", "M -22 10 L -4 -2 L 10 8 L 22 -14");
+        inlay.setAttribute("fill", "none");
+        inlay.setAttribute("stroke", "#E5C158");
+        inlay.setAttribute("stroke-width", "3");
+        inlay.setAttribute("stroke-linecap", "round");
+        svg.appendChild(inlay);
+      } else if (style === "dopamine") {
+        const glowRing = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        glowRing.setAttribute("cx", "0"); glowRing.setAttribute("cy", "0"); glowRing.setAttribute("r", "54");
+        glowRing.setAttribute("fill", "#FF8A80");
+        glowRing.setAttribute("fill-opacity", "0.35");
+        glowRing.setAttribute("stroke", "#FF6B6B");
+        glowRing.setAttribute("stroke-width", "4");
+        glowRing.setAttribute("filter", "url(#neon-glow)");
+        svg.appendChild(glowRing);
+
+        const knob = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        knob.setAttribute("cx", "0"); knob.setAttribute("cy", "0"); knob.setAttribute("r", "32");
+        knob.setAttribute("fill", "#FFF5F7");
+        knob.setAttribute("filter", "url(#soft-shadow)");
+        svg.appendChild(knob);
+      } else if (style === "astro") {
+        const hub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hub.setAttribute("cx", "0"); hub.setAttribute("cy", "0"); hub.setAttribute("r", String(rings.r1In));
+        hub.setAttribute("fill", "#1D2B44");
+        hub.setAttribute("stroke", "#C9A14A");
+        hub.setAttribute("stroke-width", "3");
+        svg.appendChild(hub);
+
+        let pts = [];
+        for (let i = 0; i < 16; i++) {
+          const r = i % 2 === 0 ? 38 : 13;
+          const p = polarToCartesian(0, 0, r, (i * 360) / 16);
+          pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+        }
+        const star = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        star.setAttribute("points", pts.join(" "));
+        star.setAttribute("fill", "#E5C158");
+        gMain.appendChild(star);
+      } else {
+        const centerCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        centerCircle.setAttribute("cx", "0");
+        centerCircle.setAttribute("cy", "0");
+        centerCircle.setAttribute("r", String(rings.r1In));
+        centerCircle.setAttribute("fill", "var(--bg-surface)");
+        centerCircle.setAttribute("stroke", style === "petal" ? "var(--accent)" : "var(--border-color)");
+        centerCircle.setAttribute("stroke-width", "2");
+        svg.appendChild(centerCircle);
+      }
+    }
+
+    function applySliceVisualState(path, text, dot, isSelected, style) {
+      const fill = path.dataset.fill;
+      const level = Number(path.dataset.level);
+
+      path.classList.toggle("selected", isSelected);
+
+      // Reset to base style attributes
+      path.removeAttribute("filter");
+      path.removeAttribute("transform");
+      if (style === "cyber") {
+        path.setAttribute("fill", fill);
+        path.setAttribute("fill-opacity", isSelected ? "0.94" : "0.22");
+        path.setAttribute("stroke", isSelected ? "#39FF14" : fill);
+        path.setAttribute("stroke-width", isSelected ? "2.6" : "1.6");
+        if (isSelected) path.setAttribute("filter", "url(#neon-glow)");
+      } else if (style === "industrial") {
+        path.setAttribute("fill", fill);
+        path.setAttribute("fill-opacity", isSelected ? "0.95" : "0.28");
+        path.setAttribute("stroke", isSelected ? "#FFF8DC" : "#4B5058");
+        path.setAttribute("stroke-width", isSelected ? "2.8" : "1.8");
+        if (isSelected) path.setAttribute("filter", "url(#soft-shadow)");
+      } else if (style === "wood") {
+        const woodShades = ["#593E2A", "#684932", "#77553B"];
+        path.setAttribute("fill", isSelected ? fill : woodShades[level - 1]);
+        path.setAttribute("fill-opacity", isSelected ? "0.78" : "1");
+        path.setAttribute("stroke", isSelected ? "#F3D37A" : "#26180F");
+        path.setAttribute("stroke-width", isSelected ? "2.8" : "1.6");
+        if (isSelected) path.setAttribute("filter", "url(#soft-shadow)");
+      } else if (style === "dopamine") {
+        path.setAttribute("fill", fill);
+        path.setAttribute("fill-opacity", isSelected ? "1" : "0.92");
+        path.setAttribute("stroke", isSelected ? "#FFFFFF" : "rgba(255,255,255,0.85)");
+        path.setAttribute("stroke-width", isSelected ? "3.4" : "1.5");
+        if (isSelected) {
+          path.setAttribute("transform", "scale(1.028)");
+          path.setAttribute("filter", "url(#neon-glow)");
+        }
+      } else if (style === "astro") {
+        path.setAttribute("fill", fill);
+        path.setAttribute("fill-opacity", isSelected ? "0.84" : "0.24");
+        path.setAttribute("stroke", isSelected ? "#D4AF37" : "#1D2B44");
+        path.setAttribute("stroke-width", isSelected ? "2.6" : "1.2");
+        if (isSelected) path.setAttribute("filter", "url(#soft-shadow)");
+      } else if (style === "petal") {
+        path.setAttribute("fill", fill);
+        path.setAttribute("stroke", "#FFFFFF");
+        path.setAttribute("stroke-width", isSelected ? "3.2" : "1.1");
+        if (isSelected) {
+          path.setAttribute("transform", "scale(1.032)");
+          path.setAttribute("filter", "url(#soft-shadow)");
+        }
+      } else {
+        path.setAttribute("fill", fill);
+        if (isSelected) {
+          path.setAttribute("stroke", "#FFFFFF");
+          path.setAttribute("stroke-width", "3.0");
+          path.setAttribute("filter", "brightness(1.12) drop-shadow(0 0 8px rgba(0,0,0,0.35))");
+        } else {
+          path.removeAttribute("stroke");
+          path.removeAttribute("stroke-width");
+        }
+      }
+
+      if (dot) {
+        dot.style.display = isSelected ? "" : "none";
+      }
+
+      if (text) {
+        if (style === "cyber") {
+          text.style.fill = isSelected ? "#FFFFFF" : fill;
+          text.style.textShadow = `0 0 6px ${fill}`;
+        } else if (style === "wood") {
+          text.style.fill = level === 3 || isSelected ? "#F3D37A" : "#E8D5B7";
+        } else if (style === "industrial" || style === "astro") {
+          text.style.fill = isSelected ? "#FFFFFF" : "#1D2432";
+          text.style.textShadow = isSelected ? "0 1px 2px rgba(0,0,0,0.4)" : "none";
+        } else {
+          text.style.fill = "#FFFFFF";
+        }
+      }
+    }
+
+    function syncWheelSelection() {
+      const svg = document.getElementById("feelings-wheel-svg");
+      const style = state.prefs.wheelStyle || "classic";
+      svg.classList.toggle("has-selection", state.selectedEmotions.length > 0);
+      svg.querySelectorAll("path.wheel-slice").forEach(path => {
+        const id = path.dataset.id;
+        const isSelected = state.selectedEmotions.includes(id);
+        const text = svg.querySelector(`text.wheel-label[data-id="${id}"]`);
+        const dot = svg.querySelector(`circle.selection-marker[data-id="${id}"]`);
+        applySliceVisualState(path, text, dot, isSelected, style);
+      });
+    }
+
+    function appendSlice(parent, id, rIn, rOut, startA, endA, fill, item, level, query, style, coreMid, coreHalf) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      let dStr;
+      if (style === "petal") {
+        const pad = level === 1 ? 0.5 : level === 2 ? 0.4 : 0.25;
+        const bulge = level === 1 ? 18 : level === 2 ? 36 : 62;
+        dStr = describePointedPetalSlice(rIn, rOut, startA + pad, endA - pad, coreMid, coreHalf, bulge);
+      } else if (style === "cyber" || style === "dopamine" || style === "industrial") {
+        const pad = level === 1 ? 1.4 : level === 2 ? 0.85 : 0.42;
+        dStr = describeArcSlice(rIn, rOut, startA + pad, endA - pad);
+      } else if (style === "wood" || style === "astro") {
+        const pad = level === 1 ? 0.7 : level === 2 ? 0.4 : 0.22;
+        dStr = describeArcSlice(rIn, rOut, startA + pad, endA - pad);
+      } else {
+        dStr = describeArcSlice(rIn, rOut, startA, endA);
+      }
+
+      path.setAttribute("d", dStr);
+      path.dataset.id = id;
+      path.dataset.fill = fill;
+      path.dataset.level = String(level);
+
+      const isSelected = state.selectedEmotions.includes(id);
+      const matchesQuery = !query || item.zh.toLowerCase().includes(query) || item.en.toLowerCase().includes(query);
+
+      let cls = "wheel-slice";
+      if (isSelected) cls += " selected";
+      if (query && !matchesQuery) cls += " dimmed";
+      path.setAttribute("class", cls);
+
+      path.addEventListener("mouseenter", () => { if (!wheelDrag.active) showHoverInfo(id); });
+      parent.appendChild(path);
+
+      const midAngle = (startA + endA) / 2;
+      let rText = (rIn + rOut) / 2;
+      if (style === "petal") {
+        const distNorm = Math.min(1, Math.abs(midAngle - coreMid) / Math.max(1, coreHalf));
+        const bulge = level === 1 ? 18 : level === 2 ? 36 : 62;
+        rText = (rIn + rOut + bulge * Math.pow(1 - distNorm, 1.45)) / 2;
+      }
+      const pos = polarToCartesian(0, 0, rText, midAngle);
+
+      // Pre-create ornament marker (toggled in-place without rebuilding SVG)
+      const markerPos = polarToCartesian(0, 0, rOut - 10, midAngle);
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", markerPos.x.toFixed(1));
+      dot.setAttribute("cy", markerPos.y.toFixed(1));
+      dot.setAttribute("r", level === 1 ? "4.5" : "3.2");
+      dot.setAttribute("pointer-events", "none");
+      dot.setAttribute("class", "selection-marker");
+      dot.dataset.id = id;
+      if (style === "cyber") {
+        dot.setAttribute("fill", "#39FF14");
+        dot.setAttribute("filter", "url(#neon-glow)");
+      } else if (style === "wood" || style === "astro") {
+        dot.setAttribute("fill", "#F6D97A");
+      } else {
+        dot.setAttribute("fill", "#FFFFFF");
+      }
+      parent.appendChild(dot);
+
+      const effectiveAngle = (midAngle + state.wheelRotation + 360) % 360;
+      let textRot = midAngle - 90;
+      if (effectiveAngle > 180) {
+        textRot += 180;
+      }
+
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", pos.x.toFixed(1));
+      text.setAttribute("y", pos.y.toFixed(1));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
+      text.setAttribute("transform", `rotate(${textRot.toFixed(1)}, ${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`);
+      text.setAttribute("class", "wheel-label");
+      text.dataset.id = id;
+
+      const fontSize = level === 1 ? 15 : level === 2 ? 12.5 : 11;
+      text.setAttribute("font-size", String(fontSize));
+      if (query && !matchesQuery) text.setAttribute("opacity", "0.35");
+
+      text.textContent = state.langMode === "both" && level === 1
+        ? `${item.zh} ${item.en}`
+        : item.zh;
+      parent.appendChild(text);
+
+      applySliceVisualState(path, text, dot, isSelected, style);
+    }
+
+    function showHoverInfo(id) {
+      const em = EMOTION_MAP[id];
+      if (!em) return;
+      const box = document.getElementById("hover-breadcrumb");
+      const badge = document.getElementById("hover-ring-badge");
+      const color = getEmotionColor(id);
+      box.firstElementChild.innerHTML = `<span class="font-semibold" style="color: var(--text-primary);">${em.pathZh.join(" → ")}</span> <span class="opacity-65 ml-1">(${em.pathEn.join(" / ")})</span>`;
+      badge.textContent = em.level === 1 ? "核心情绪" : em.level === 2 ? "次级情绪" : "细分情绪";
+      badge.style.background = color;
+      badge.style.color = "#fff";
+      badge.classList.remove("hidden");
+    }
+
+    const wheelDrag = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      startAngle: 0,
+      startRotation: 0,
+      moved: false,
+      downSlice: null
+    };
+
+    function getPointerAngle(svg, clientX, clientY) {
+      const ctm = svg.getScreenCTM();
+      if (ctm) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const svgPt = pt.matrixTransform(ctm.inverse());
+        return Math.atan2(svgPt.y, svgPt.x) * (180 / Math.PI);
+      }
+      const rect = svg.getBoundingClientRect();
+      return Math.atan2(clientY - (rect.top + rect.height / 2), clientX - (rect.left + rect.width / 2)) * (180 / Math.PI);
+    }
+
+    function setupWheelDrag() {
+      const svg = document.getElementById("feelings-wheel-svg");
+      svg.addEventListener("pointerdown", e => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        wheelDrag.active = true;
+        wheelDrag.pointerId = e.pointerId;
+        wheelDrag.startX = e.clientX;
+        wheelDrag.startY = e.clientY;
+        wheelDrag.startAngle = getPointerAngle(svg, e.clientX, e.clientY);
+        wheelDrag.startRotation = state.wheelRotation;
+        wheelDrag.moved = false;
+        const target = e.target;
+        wheelDrag.downSlice = (target && target.closest) ? target.closest("path.wheel-slice") : null;
+        svg.style.cursor = "grabbing";
+        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      svg.addEventListener("pointermove", e => {
+        if (!wheelDrag.active || e.pointerId !== wheelDrag.pointerId) return;
+        const dx = e.clientX - wheelDrag.startX;
+        const dy = e.clientY - wheelDrag.startY;
+        if (!wheelDrag.moved && Math.hypot(dx, dy) > 6) {
+          wheelDrag.moved = true;
+        }
+        if (wheelDrag.moved) {
+          const curAngle = getPointerAngle(svg, e.clientX, e.clientY);
+          let delta = curAngle - wheelDrag.startAngle;
+          if (delta > 180) delta -= 360;
+          if (delta < -180) delta += 360;
+          state.wheelRotation = wheelDrag.startRotation + delta;
+          const gMain = document.getElementById("wheel-main-group");
+          if (gMain) {
+            gMain.setAttribute("transform", `rotate(${state.wheelRotation})`);
+          }
+        }
+      });
+
+      const endDrag = e => {
+        if (!wheelDrag.active || e.pointerId !== wheelDrag.pointerId) return;
+        const wasMoved = wheelDrag.moved;
+        const slice = wheelDrag.downSlice;
+        const cancelled = e.type === "pointercancel";
+        wheelDrag.active = false;
+        wheelDrag.downSlice = null;
+        svg.style.cursor = "grab";
+        try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (wasMoved) {
+          renderWheel();
+        } else if (!cancelled && slice) {
+          const id = slice.dataset.id;
+          if (id) toggleEmotion(id);
+        }
+      };
+
+      svg.addEventListener("pointerup", endDrag);
+      svg.addEventListener("pointercancel", endDrag);
+    }
+
+    function toggleEmotion(id) {
+      const idx = state.selectedEmotions.indexOf(id);
+      if (idx >= 0) {
+        state.selectedEmotions.splice(idx, 1);
+      } else {
+        if (state.selectedEmotions.length >= 6) {
+          showToast("每次最多选择 6 个情绪词哦");
+          return;
+        }
+        state.selectedEmotions.push(id);
+      }
+      syncWheelSelection();
+      renderSelectedPanel();
+    }
+
+    // ==================== 5. WHEEL VIEW UI (WEEK STRIP & EDITOR) ====================
+    function renderWeekStrip() {
+      const anchor = parseDate(TODAY_STR);
+      const dayOfWeek = anchor.getDay();
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(anchor);
+      monday.setDate(anchor.getDate() + diffToMon + state.weekOffset * 7);
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const label = state.weekOffset === 0
+        ? `本周 · ${monday.getFullYear()}年${monday.getMonth() + 1}月`
+        : `${monday.getFullYear()}年 · ${monday.getMonth() + 1}/${monday.getDate()} - ${sunday.getMonth() + 1}/${sunday.getDate()}`;
+      document.getElementById("week-range-label").textContent = label;
+
+      const strip = document.getElementById("week-strip");
+      strip.innerHTML = "";
+      const dayLetters = ["一", "二", "三", "四", "五", "六", "日"];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const dStr = formatDateStr(d);
+        const isSelected = dStr === state.selectedDate;
+        const isToday = dStr === TODAY_STR;
+        const hasEntries = state.entries.some(e => e.date === dStr);
+        const meta = getChinaDayMeta(dStr);
+        const isWeekend = i >= 5;
+
+        const badgeHtml = meta.badge === "rest"
+          ? `<span class="absolute -top-0.5 -right-1 px-1 rounded text-[9px] font-bold leading-tight bg-emerald-500 text-white">休</span>`
+          : meta.badge === "work"
+            ? `<span class="absolute -top-0.5 -right-1 px-1 rounded text-[9px] font-bold leading-tight bg-amber-500 text-white">班</span>`
+            : "";
+
+        const btn = document.createElement("button");
+        btn.className = "flex flex-col items-center py-1.5 rounded-2xl transition hover:opacity-85";
+        btn.innerHTML = `
+          <span class="text-[11px] font-medium mb-1" style="color: ${isWeekend && meta.badge !== 'work' ? '#E56B55' : 'var(--text-secondary)'};">${dayLetters[i]}</span>
+          <div class="relative">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition"
+              style="${isSelected ? 'background: var(--active-pill); color: var(--active-pill-text);' : isToday ? 'border: 1.5px solid var(--accent); color: var(--accent);' : 'color: var(--text-primary);'}">
+              ${d.getDate()}
+            </span>
+            ${badgeHtml}
+          </div>
+          <span class="text-[10px] mt-1 leading-none truncate max-w-[48px] font-medium" style="color: ${meta.isHighlight ? 'var(--accent)' : 'var(--text-muted)'};">${meta.subLabel}</span>
+          <span class="w-1.5 h-1.5 rounded-full mt-1" style="background: ${hasEntries ? 'var(--accent)' : 'transparent'};"></span>
+        `;
+        btn.onclick = () => {
+          state.selectedDate = dStr;
+          renderWeekStrip();
+          if (state.monthCalOpen) renderMonthCalendar();
+          renderSelectedPanel();
+        };
+        strip.appendChild(btn);
+      }
+    }
+
+    function renderMonthCalendar() {
+      const drawer = document.getElementById("month-calendar-drawer");
+      drawer.classList.toggle("hidden", !state.monthCalOpen);
+      document.getElementById("btn-month-text").textContent = state.monthCalOpen ? "收起月历" : "月历";
+      if (!state.monthCalOpen) return;
+
+      const y = state.calYear;
+      const m = state.calMonth;
+      document.getElementById("month-cal-title").textContent = `${y}年${m + 1}月`;
+
+      const firstDay = new Date(y, m, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      const grid = document.getElementById("month-cal-grid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(y, m, day);
+        const dStr = formatDateStr(d);
+        const isSelected = dStr === state.selectedDate;
+        const isToday = dStr === TODAY_STR;
+        const hasEntries = state.entries.some(e => e.date === dStr);
+        const meta = getChinaDayMeta(dStr);
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "relative p-1.5 rounded-xl flex flex-col items-center justify-center transition hover:opacity-85";
+        cell.style.background = isSelected ? "var(--active-pill)" : "var(--bg-surface)";
+        cell.style.color = isSelected ? "var(--active-pill-text)" : "var(--text-primary)";
+        if (isToday && !isSelected) {
+          cell.style.outline = "1.5px solid var(--accent)";
+        }
+
+        const badgeHtml = meta.badge === "rest"
+          ? `<span class="absolute top-0.5 right-0.5 px-1 rounded text-[9px] font-bold bg-emerald-500 text-white">休</span>`
+          : meta.badge === "work"
+            ? `<span class="absolute top-0.5 right-0.5 px-1 rounded text-[9px] font-bold bg-amber-500 text-white">班</span>`
+            : "";
+
+        cell.innerHTML = `
+          ${badgeHtml}
+          <span class="text-xs font-bold leading-tight">${day}</span>
+          <span class="text-[9px] leading-tight truncate max-w-full mt-0.5" style="color: ${isSelected ? 'var(--active-pill-text)' : meta.isHighlight ? 'var(--accent)' : 'var(--text-muted)'};">${meta.subLabel}</span>
+          <span class="w-1.5 h-1.5 rounded-full mt-0.5" style="background: ${hasEntries ? (isSelected ? '#ffffff' : 'var(--accent)') : 'transparent'};"></span>
+        `;
+
+        cell.onclick = () => {
+          state.selectedDate = dStr;
+          // Sync weekOffset to show the week of selectedDate
+          const anchor = parseDate(TODAY_STR);
+          const anchorMon = new Date(anchor);
+          anchorMon.setDate(anchor.getDate() - ((anchor.getDay() + 6) % 7));
+          const selMon = new Date(d);
+          selMon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+          state.weekOffset = Math.round((selMon - anchorMon) / (7 * 86400000));
+
+          renderWeekStrip();
+          renderMonthCalendar();
+          renderSelectedPanel();
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderSlotTabs() {
+      document.querySelectorAll(".slot-tab").forEach(btn => {
+        const active = btn.dataset.slot === state.selectedSlot;
+        btn.classList.toggle("active", active);
+        btn.style.color = active ? "var(--text-primary)" : "var(--text-muted)";
+      });
+    }
+
+    function renderContextTagsPicker() {
+      const container = document.getElementById("context-tags-picker");
+      container.innerHTML = "";
+      if (state.tags.length === 0) {
+        container.innerHTML = `<span class="text-xs" style="color: var(--text-muted);">暂无场景标签，点击右上角「编辑与配色」添加</span>`;
+        return;
+      }
+      state.tags.forEach(tag => {
+        const active = state.selectedTags.includes(tag.name);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-2.5 py-1 rounded-full text-xs font-medium transition inline-flex items-center gap-1.5";
+        btn.style.background = active ? tag.color : "var(--bg-surface-2)";
+        btn.style.color = active ? "#ffffff" : "var(--text-secondary)";
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background: ${active ? "#ffffff" : tag.color};"></span><span>${escapeHtml(tag.name)}</span>`;
+        btn.onclick = () => {
+          const idx = state.selectedTags.indexOf(tag.name);
+          if (idx >= 0) state.selectedTags.splice(idx, 1);
+          else state.selectedTags.push(tag.name);
+          renderContextTagsPicker();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function openTagManager() {
+      const modal = document.getElementById("tag-manager-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      renderTagManagerList();
+      renderNewTagSwatches();
+      lucide.createIcons();
+    }
+
+    function closeTagManager() {
+      const modal = document.getElementById("tag-manager-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderNewTagSwatches() {
+      const box = document.getElementById("new-tag-swatches");
+      const colorInput = document.getElementById("new-tag-color");
+      box.innerHTML = `<span class="text-[11px] mr-1" style="color: var(--text-muted);">快速选色:</span>`;
+      TAG_PRESET_COLORS.forEach(c => {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "w-4 h-4 rounded-full border border-black/10 transition hover:scale-110";
+        sw.style.background = c;
+        sw.onclick = () => { colorInput.value = c; };
+        box.appendChild(sw);
+      });
+    }
+
+    function renderTagManagerList() {
+      const list = document.getElementById("tag-manager-list");
+      list.innerHTML = "";
+      if (state.tags.length === 0) {
+        list.innerHTML = `<div class="text-xs text-center py-4" style="color: var(--text-muted);">暂无标签，请在上方添加</div>`;
+        return;
+      }
+      state.tags.forEach(tag => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2 p-2 rounded-xl surface-subtle";
+        row.innerHTML = `
+          <input type="color" value="${tag.color}" class="w-7 h-7 rounded-lg border-0 p-0 cursor-pointer bg-transparent shrink-0" title="修改颜色" />
+          <input type="text" value="${escapeHtml(tag.name)}" maxlength="12" class="flex-1 px-2.5 py-1 rounded-lg text-xs surface-card focus:outline-none" />
+          <button type="button" class="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition shrink-0" title="删除标签">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        const colorEl = row.querySelector('input[type="color"]');
+        const nameEl = row.querySelector('input[type="text"]');
+        const delBtn = row.querySelector("button");
+
+        colorEl.addEventListener("input", e => {
+          tag.color = e.target.value;
+          saveTags();
+          renderContextTagsPicker();
+          if (state.activeView === "timeline") renderTimeline();
+          if (state.activeView === "patterns") renderPatterns();
+        });
+
+        nameEl.addEventListener("change", e => {
+          const newName = e.target.value.trim();
+          if (!newName) {
+            e.target.value = tag.name;
+            showToast("标签名称不能为空");
+            return;
+          }
+          if (newName !== tag.name && state.tags.some(t => t.id !== tag.id && t.name === newName)) {
+            e.target.value = tag.name;
+            showToast("已存在同名标签");
+            return;
+          }
+          const oldName = tag.name;
+          tag.name = newName;
+          // Sync selectedTags & existing entries
+          state.selectedTags = state.selectedTags.map(t => t === oldName ? newName : t);
+          state.entries.forEach(entry => {
+            if (Array.isArray(entry.tags)) {
+              entry.tags = entry.tags.map(t => t === oldName ? newName : t);
+            }
+          });
+          saveTags();
+          saveEntries();
+          renderContextTagsPicker();
+          if (state.activeView === "timeline") renderTimeline();
+          if (state.activeView === "patterns") renderPatterns();
+          showToast(`已更新标签「${newName}」`);
+        });
+
+        delBtn.onclick = () => {
+          state.tags = state.tags.filter(t => t.id !== tag.id);
+          state.selectedTags = state.selectedTags.filter(t => t !== tag.name);
+          saveTags();
+          renderTagManagerList();
+          renderContextTagsPicker();
+          lucide.createIcons();
+          showToast(`已删除标签「${tag.name}」`);
+        };
+
+        list.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    function renderSelectedPanel() {
+      const d = parseDate(state.selectedDate);
+      const meta = getChinaDayMeta(state.selectedDate);
+      document.getElementById("panel-day-num").textContent = d.getDate();
+      document.getElementById("panel-weekday").textContent = `${WEEKDAYS_ZH[d.getDay()]}${meta.festival ? " · " + meta.festival : ""}${meta.badgeLabel ? " [" + meta.badgeLabel + "]" : ""}`;
+      document.getElementById("panel-month-year").textContent = `${d.getFullYear()}年${d.getMonth() + 1}月 · 农历${meta.lunarFull} · ${SLOT_META[state.selectedSlot].label}`;
+      document.getElementById("selected-count").textContent = state.selectedEmotions.length;
+
+      const clearBtn = document.getElementById("btn-clear-selected");
+      clearBtn.classList.toggle("hidden", state.selectedEmotions.length === 0);
+
+      const chipsBox = document.getElementById("selected-chips");
+      chipsBox.innerHTML = "";
+      if (state.selectedEmotions.length === 0) {
+        chipsBox.innerHTML = `<span class="text-xs self-center" style="color: var(--text-muted);">尚未选择，请在左侧轮盘点选 1~6 个情绪词</span>`;
+      } else {
+        state.selectedEmotions.forEach(id => {
+          const em = EMOTION_MAP[id];
+          if (!em) return;
+          const color = getEmotionColor(id);
+          const chip = document.createElement("span");
+          chip.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-white shadow-sm";
+          chip.style.background = color;
+          chip.innerHTML = `<span>${em.zh}</span><button type="button" class="hover:opacity-75 leading-none" aria-label="移除">×</button>`;
+          chip.querySelector("button").onclick = () => toggleEmotion(id);
+          chipsBox.appendChild(chip);
+        });
+      }
+
+      const existing = state.entries.filter(e => e.date === state.selectedDate && e.slot === state.selectedSlot);
+      const preview = document.getElementById("slot-existing-preview");
+      if (existing.length > 0) {
+        preview.classList.remove("hidden");
+        preview.innerHTML = `<div class="text-xs font-semibold" style="color: var(--text-secondary);">该时段已有记录 (${existing.length})</div>`;
+        existing.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "p-2.5 rounded-xl surface-subtle text-xs flex items-start justify-between gap-2";
+          const emNames = item.emotions.map(id => EMOTION_MAP[id]?.zh || id).join("、");
+          row.innerHTML = `
+            <div>
+              <div class="font-semibold">${emNames} · 强度 ${item.intensity}/5</div>
+              ${item.note ? `<div class="mt-0.5 opacity-80">${escapeHtml(item.note)}</div>` : ""}
+            </div>
+            <button class="text-red-500 hover:underline shrink-0" data-del="${item.id}">删除</button>
+          `;
+          row.querySelector("[data-del]").onclick = () => deleteEntry(item.id);
+          preview.appendChild(row);
+        });
+      } else {
+        preview.classList.add("hidden");
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function saveCurrentEntry() {
+      if (state.selectedEmotions.length === 0) {
+        showToast("请先在轮盘上选择至少 1 个情绪词");
+        return;
+      }
+      const note = document.getElementById("journal-note").value.trim();
+      const newEntry = {
+        id: "e_" + Date.now(),
+        date: state.selectedDate,
+        slot: state.selectedSlot,
+        emotions: [...state.selectedEmotions],
+        intensity: state.intensity,
+        tags: [...state.selectedTags],
+        note
+      };
+      state.entries.unshift(newEntry);
+      saveEntries();
+
+      state.selectedEmotions = [];
+      state.selectedTags = [];
+      state.intensity = 3;
+      document.getElementById("intensity-slider").value = "3";
+      updateIntensityLabel(3);
+      document.getElementById("journal-note").value = "";
+
+      syncWheelSelection();
+      renderWeekStrip();
+      renderContextTagsPicker();
+      renderSelectedPanel();
+      showToast("已保存情绪记录 ✓");
+    }
+
+    function deleteEntry(id) {
+      openConfirm("删除这条记录？", "删除后无法恢复，确定要移除这条情绪记录吗？", () => {
+        state.entries = state.entries.filter(e => e.id !== id);
+        saveEntries();
+        renderWeekStrip();
+        renderSelectedPanel();
+        if (state.activeView === "timeline") renderTimeline();
+        if (state.activeView === "summary") renderSummary();
+        if (state.activeView === "patterns") renderPatterns();
+        showToast("已删除记录");
+      });
+    }
+
+    function updateIntensityLabel(val) {
+      const labels = { 1: "1 / 5 · 轻微", 2: "2 / 5 · 较弱", 3: "3 / 5 · 中等", 4: "4 / 5 · 强烈", 5: "5 / 5 · 极强" };
+      document.getElementById("intensity-label").textContent = labels[val];
+    }
+
+    // ==================== 6. TIMELINE VIEW ====================
+    function renderTimeline() {
+      const coreFilter = document.getElementById("timeline-filter-core").value;
+      const slotFilter = document.getElementById("timeline-filter-slot").value;
+      const q = document.getElementById("timeline-search").value.trim().toLowerCase();
+
+      const filtered = state.entries
+        .filter(e => {
+          if (slotFilter !== "all" && e.slot !== slotFilter) return false;
+          if (coreFilter !== "all") {
+            const hasCore = e.emotions.some(id => EMOTION_MAP[id]?.coreId === coreFilter);
+            if (!hasCore) return false;
+          }
+          if (q) {
+            const emText = e.emotions.map(id => (EMOTION_MAP[id]?.zh || "") + " " + (EMOTION_MAP[id]?.en || "")).join(" ").toLowerCase();
+            const tagText = (e.tags || []).join(" ").toLowerCase();
+            const noteText = (e.note || "").toLowerCase();
+            if (!emText.includes(q) && !tagText.includes(q) && !noteText.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          const order = { evening: 3, afternoon: 2, morning: 1 };
+          return (order[b.slot] || 0) - (order[a.slot] || 0);
+        });
+
+      const list = document.getElementById("timeline-list");
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="surface-card p-8 text-center space-y-2">
+            <div class="text-sm font-semibold">暂无符合条件的情绪记录</div>
+            <p class="text-xs" style="color: var(--text-secondary);">切换到「轮盘」页面记录你的第一个情绪吧。</p>
+          </div>`;
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(e => {
+        if (!groups[e.date]) groups[e.date] = [];
+        groups[e.date].push(e);
+      });
+
+      Object.keys(groups).forEach(dateStr => {
+        const d = parseDate(dateStr);
+        const groupEl = document.createElement("div");
+        groupEl.className = "space-y-2.5";
+        groupEl.innerHTML = `
+          <div class="flex items-center gap-2 px-1">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full surface-subtle">${dateStr} · ${WEEKDAYS_ZH[d.getDay()]}</span>
+            <div class="h-px flex-1" style="background: var(--border-color);"></div>
+          </div>`;
+
+        groups[dateStr].forEach(entry => {
+          const card = document.createElement("div");
+          card.className = "surface-card p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3";
+
+          const emChips = entry.emotions.map(id => {
+            const em = EMOTION_MAP[id];
+            if (!em) return "";
+            const color = getEmotionColor(id);
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold text-white" style="background: ${color};">${em.zh}</span>`;
+          }).join("");
+
+          const tagChips = (entry.tags || []).map(t => {
+            const c = getTagColor(t);
+            return c
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium" style="background: ${c}20; color: ${c}; border: 1px solid ${c}40;">#${escapeHtml(t)}</span>`
+              : `<span class="px-2 py-0.5 rounded-md text-[11px] surface-subtle" style="color: var(--text-secondary);">#${escapeHtml(t)}</span>`;
+          }).join("");
+
+          card.innerHTML = `
+            <div class="space-y-2 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-lg" style="background: var(--accent-soft); color: var(--accent);">${SLOT_META[entry.slot]?.label || entry.slot}</span>
+                <span class="text-xs font-medium" style="color: var(--text-secondary);">强度 ${"●".repeat(entry.intensity)}${"○".repeat(5 - entry.intensity)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${emChips}</div>
+              ${entry.note ? `<p class="text-sm leading-relaxed">${escapeHtml(entry.note)}</p>` : ""}
+              ${tagChips ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${tagChips}</div>` : ""}
+            </div>
+            <button class="text-xs text-red-500 hover:underline self-end sm:self-start shrink-0" data-del="${entry.id}">删除</button>
+          `;
+          card.querySelector("[data-del]").onclick = () => deleteEntry(entry.id);
+          groupEl.appendChild(card);
+        });
+
+        list.appendChild(groupEl);
+      });
+    }
+
+    // ==================== 7. SUMMARY VIEW ====================
+    let chartCore = null;
+    let chartTrend = null;
+
+    function getEntriesInRange(range) {
+      if (range === "all") return state.entries;
+      const days = Number(range);
+      const anchor = parseDate(TODAY_STR);
+      const cutoff = new Date(anchor);
+      cutoff.setDate(anchor.getDate() - (days - 1));
+      const cutoffStr = formatDateStr(cutoff);
+      return state.entries.filter(e => e.date >= cutoffStr);
+    }
+
+    function renderSummary() {
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        const active = btn.dataset.range === state.summaryRange;
+        btn.style.background = active ? "var(--active-pill)" : "transparent";
+        btn.style.color = active ? "var(--active-pill-text)" : "var(--text-secondary)";
+      });
+
+      const entries = getEntriesInRange(state.summaryRange);
+
+      const total = entries.length;
+      const uniqueDates = [...new Set(entries.map(e => e.date))].sort().reverse();
+      let streak = 0;
+      let cursor = parseDate(TODAY_STR);
+      for (let i = 0; i < 60; i++) {
+        const s = formatDateStr(cursor);
+        if (uniqueDates.includes(s)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else if (i === 0) {
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      const coreCounts = {};
+      const specificCounts = {};
+      let intensitySum = 0;
+
+      entries.forEach(e => {
+        intensitySum += e.intensity;
+        e.emotions.forEach(id => {
+          const em = EMOTION_MAP[id];
+          if (!em) return;
+          coreCounts[em.coreId] = (coreCounts[em.coreId] || 0) + 1;
+          specificCounts[id] = (specificCounts[id] || 0) + 1;
+        });
+      });
+
+      const topCoreId = Object.keys(coreCounts).sort((a, b) => coreCounts[b] - coreCounts[a])[0];
+      const topCore = topCoreId ? EMOTION_MAP[topCoreId].zh : "—";
+      const avgIntensity = total > 0 ? (intensitySum / total).toFixed(1) : "0.0";
+
+      document.getElementById("summary-kpis").innerHTML = `
+        <div class="surface-card p-4">
+          <div class="text-xs" style="color: var(--text-secondary);">记录总次数</div>
+          <div class="text-2xl font-extrabold mt-1">${total}</div>
+        </div>
+        <div class="surface-card p-4">
+          <div class="text-xs" style="color: var(--text-secondary);">连续觉察天数</div>
+          <div class="text-2xl font-extrabold mt-1" style="color: var(--accent);">${streak} 天</div>
+        </div>
+        <div class="surface-card p-4">
+          <div class="text-xs" style="color: var(--text-secondary);">主导核心情绪</div>
+          <div class="text-2xl font-extrabold mt-1">${topCore}</div>
+        </div>
+        <div class="surface-card p-4">
+          <div class="text-xs" style="color: var(--text-secondary);">平均情绪强度</div>
+          <div class="text-2xl font-extrabold mt-1">${avgIntensity} <span class="text-xs font-normal opacity-60">/ 5</span></div>
+        </div>
+      `;
+
+      const labels = [];
+      const data = [];
+      const colors = [];
+      WHEEL_DATA.forEach(c => {
+        const count = coreCounts[c.id] || 0;
+        if (count > 0) {
+          labels.push(c.zh);
+          data.push(count);
+          colors.push(getEmotionColor(c.id));
+        }
+      });
+
+      if (chartCore) chartCore.destroy();
+      const ctxCore = document.getElementById("chart-core-dist").getContext("2d");
+      chartCore = new Chart(ctxCore, {
+        type: "doughnut",
+        data: {
+          labels: labels.length ? labels : ["暂无数据"],
+          datasets: [{ data: data.length ? data : [1], backgroundColor: colors.length ? colors : ["#cbd5e1"], borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "right", labels: { color: getComputedStyle(document.body).getPropertyValue("--text-primary").trim(), boxWidth: 12 } } }
+        }
+      });
+
+      const byDate = {};
+      entries.forEach(e => {
+        if (!byDate[e.date]) byDate[e.date] = [];
+        byDate[e.date].push(e);
+      });
+      const sortedDates = Object.keys(byDate).sort();
+      const trendLabels = sortedDates.map(d => d.slice(5));
+      const trendIntensity = sortedDates.map(d => {
+        const arr = byDate[d];
+        return +(arr.reduce((s, x) => s + x.intensity, 0) / arr.length).toFixed(2);
+      });
+      const trendValence = sortedDates.map(d => {
+        const arr = byDate[d];
+        let sum = 0, cnt = 0;
+        arr.forEach(e => e.emotions.forEach(id => {
+          if (EMOTION_MAP[id]) { sum += EMOTION_MAP[id].valence; cnt++; }
+        }));
+        return cnt ? +((sum / cnt + 1) * 2.5).toFixed(2) : 2.5;
+      });
+
+      if (chartTrend) chartTrend.destroy();
+      const textColor = getComputedStyle(document.body).getPropertyValue("--text-secondary").trim();
+      const accentColor = getComputedStyle(document.body).getPropertyValue("--accent").trim();
+      const ctxTrend = document.getElementById("chart-intensity-trend").getContext("2d");
+      chartTrend = new Chart(ctxTrend, {
+        type: "line",
+        data: {
+          labels: trendLabels,
+          datasets: [
+            { label: "平均强度 (1-5)", data: trendIntensity, borderColor: accentColor, backgroundColor: accentColor + "22", fill: true, tension: 0.35 },
+            { label: "积极度指数 (0-5)", data: trendValence, borderColor: "#6EB2A4", borderDash: [5, 4], tension: 0.35 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 5.5, ticks: { color: textColor } },
+            x: { ticks: { color: textColor } }
+          },
+          plugins: { legend: { labels: { color: textColor } } }
+        }
+      });
+
+      const topList = Object.entries(specificCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const maxCount = topList[0]?.[1] || 1;
+      const barsEl = document.getElementById("top-emotions-bars");
+      barsEl.innerHTML = topList.length === 0 ? `<div class="text-xs" style="color: var(--text-muted);">暂无数据</div>` : "";
+      topList.forEach(([id, count]) => {
+        const em = EMOTION_MAP[id];
+        if (!em) return;
+        const pct = Math.round((count / maxCount) * 100);
+        const color = getEmotionColor(id);
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-3 text-xs";
+        row.innerHTML = `
+          <span class="w-20 font-semibold truncate">${em.zh}</span>
+          <div class="flex-1 h-3 rounded-full surface-subtle overflow-hidden">
+            <div class="h-full rounded-full transition-all" style="width: ${pct}%; background: ${color};"></div>
+          </div>
+          <span class="w-10 text-right font-bold">${count}次</span>
+        `;
+        barsEl.appendChild(row);
+      });
+    }
+
+    // ==================== 8. PATTERNS VIEW ====================
+    let chartSlot = null;
+    let chartWeekday = null;
+
+    function renderPatterns() {
+      const entries = state.entries;
+      const textColor = getComputedStyle(document.body).getPropertyValue("--text-secondary").trim();
+
+      const slots = ["morning", "afternoon", "evening"];
+      const posCounts = [0, 0, 0];
+      const negCounts = [0, 0, 0];
+      entries.forEach(e => {
+        const idx = slots.indexOf(e.slot);
+        if (idx < 0) return;
+        e.emotions.forEach(id => {
+          const em = EMOTION_MAP[id];
+          if (!em) return;
+          if (em.valence >= 0) posCounts[idx]++;
+          else negCounts[idx]++;
+        });
+      });
+
+      if (chartSlot) chartSlot.destroy();
+      chartSlot = new Chart(document.getElementById("chart-slot-pattern").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["早晨", "下午", "晚上"],
+          datasets: [
+            { label: "积极 / 愉悦情绪", data: posCounts, backgroundColor: "#E56B55", borderRadius: 6 },
+            { label: "压力 / 消耗情绪", data: negCounts, backgroundColor: "#6896C8", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, ticks: { color: textColor, stepSize: 1 } } },
+          plugins: { legend: { labels: { color: textColor } } }
+        }
+      });
+
+      const wdIntensity = Array(7).fill(0);
+      const wdCount = Array(7).fill(0);
+      entries.forEach(e => {
+        const day = parseDate(e.date).getDay();
+        const monIdx = day === 0 ? 6 : day - 1;
+        wdIntensity[monIdx] += e.intensity;
+        wdCount[monIdx]++;
+      });
+      const wdAvg = wdIntensity.map((sum, i) => wdCount[i] ? +(sum / wdCount[i]).toFixed(2) : 0);
+
+      if (chartWeekday) chartWeekday.destroy();
+      chartWeekday = new Chart(document.getElementById("chart-weekday-pattern").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+          datasets: [
+            { label: "平均情绪强度", data: wdAvg, backgroundColor: "#9b51e0", borderRadius: 8 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { ticks: { color: textColor } }, y: { min: 0, max: 5, ticks: { color: textColor } } },
+          plugins: { legend: { labels: { color: textColor } } }
+        }
+      });
+
+      const tagMap = {};
+      entries.forEach(e => {
+        (e.tags || []).forEach(tag => {
+          if (!tagMap[tag]) tagMap[tag] = { count: 0, emotions: {} };
+          tagMap[tag].count++;
+          e.emotions.forEach(id => {
+            tagMap[tag].emotions[id] = (tagMap[tag].emotions[id] || 0) + 1;
+          });
+        });
+      });
+
+      const tagBox = document.getElementById("tag-correlations");
+      tagBox.innerHTML = "";
+      const tagKeys = Object.keys(tagMap).sort((a, b) => tagMap[b].count - tagMap[a].count);
+      if (tagKeys.length === 0) {
+        tagBox.innerHTML = `<div class="text-xs col-span-full" style="color: var(--text-muted);">暂无关联标签数据，记录时选择「工作」「睡眠」「运动」等标签即可生成规律分析。</div>`;
+      } else {
+        tagKeys.forEach(tag => {
+          const info = tagMap[tag];
+          const topEmId = Object.keys(info.emotions).sort((a, b) => info.emotions[b] - info.emotions[a])[0];
+          const topEm = EMOTION_MAP[topEmId];
+          const color = topEm ? getEmotionColor(topEmId) : "#999";
+          const card = document.createElement("div");
+          card.className = "p-3.5 rounded-2xl surface-subtle space-y-1.5";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: ${getTagColor(tag) || "var(--accent)"};"></span>
+                #${escapeHtml(tag)}
+              </span>
+              <span class="text-[11px]" style="color: var(--text-muted);">${info.count} 次记录</span>
+            </div>
+            <div class="text-xs" style="color: var(--text-secondary);">最常伴随：
+              <span class="inline-block px-2 py-0.5 rounded-full text-white font-semibold ml-1" style="background: ${color};">${topEm ? topEm.zh : "—"}</span>
+            </div>
+          `;
+          tagBox.appendChild(card);
+        });
+      }
+
+      const insightsBox = document.getElementById("pattern-insights");
+      insightsBox.innerHTML = "";
+      const insights = [];
+
+      const bestSlotIdx = posCounts.indexOf(Math.max(...posCounts));
+      const worstSlotIdx = negCounts.indexOf(Math.max(...negCounts));
+      const slotNames = ["早晨", "下午", "晚上"];
+      if (entries.length > 0) {
+        insights.push({
+          icon: "sun",
+          title: "黄金积极时段",
+          body: `你在「${slotNames[bestSlotIdx]}」记录到最多积极情绪（共 ${posCounts[bestSlotIdx]} 次），这段时间状态通常更轻盈。`
+        });
+        insights.push({
+          icon: "alert-circle",
+          title: "情绪波动高发期",
+          body: `压力或消耗类情绪更多出现在「${slotNames[worstSlotIdx]}」（${negCounts[worstSlotIdx]} 次），可以提前安排 10 分钟深呼吸或散步缓冲。`
+        });
+        const topTag = tagKeys[0];
+        if (topTag) {
+          const topEmId = Object.keys(tagMap[topTag].emotions).sort((a, b) => tagMap[topTag].emotions[b] - tagMap[topTag].emotions[a])[0];
+          insights.push({
+            icon: "tag",
+            title: "高频触发场景",
+            body: `「#${topTag}」是你记录最多的场景（${tagMap[topTag].count} 次），最常引发的情绪是「${EMOTION_MAP[topEmId]?.zh || "—"}」。`
+          });
+        }
+      } else {
+        insights.push({ icon: "sparkles", title: "等待你的第一条记录", body: "多记录几天早中晚情绪后，这里会自动为你总结时间节律与触发规律。" });
+      }
+
+      insights.forEach(ins => {
+        const el = document.createElement("div");
+        el.className = "surface-card p-4 space-y-1.5";
+        el.innerHTML = `
+          <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent);">
+            <i data-lucide="${ins.icon}" class="w-4 h-4"></i>
+            <span>${ins.title}</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${ins.body}</p>
+        `;
+        insightsBox.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== 9. APPEARANCE VIEW ====================
+    function renderAppearance() {
+      const themeGrid = document.getElementById("theme-grid");
+      themeGrid.innerHTML = "";
+      THEMES.forEach(t => {
+        const active = state.prefs.theme === t.id;
+        const card = document.createElement("button");
+        card.className = "text-left p-4 rounded-2xl surface-subtle transition flex items-start gap-3";
+        card.style.outline = active ? "2px solid var(--accent)" : "none";
+        card.innerHTML = `
+          <div class="w-11 h-11 rounded-xl shrink-0 border flex items-center justify-center shadow-sm" style="background: ${t.bg}; border-color: rgba(0,0,0,0.12);">
+            <span class="w-5 h-5 rounded-full" style="background: ${t.accent};"></span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">${t.name}</span>
+              ${active ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">当前使用</span>` : ""}
+            </div>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);">${t.desc}</p>
+          </div>
+        `;
+        card.onclick = () => {
+          applyTheme(t.id, true);
+          renderAppearance();
+          showToast(`已切换为「${t.name}」外观`);
+        };
+        themeGrid.appendChild(card);
+      });
+
+      const styleGrid = document.getElementById("wheel-style-grid");
+      if (styleGrid) {
+        styleGrid.innerHTML = "";
+        const curStyle = state.prefs.wheelStyle || "classic";
+        WHEEL_STYLES.forEach(st => {
+          const active = curStyle === st.id;
+          const card = document.createElement("button");
+          card.className = "text-left p-4 rounded-2xl surface-subtle transition space-y-2";
+          card.style.outline = active ? "2px solid var(--accent)" : "none";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="${st.icon}" class="w-4 h-4" style="color: var(--accent);"></i>
+                ${st.name}
+              </span>
+              ${active ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">使用中</span>` : ""}
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${st.desc}</p>
+          `;
+          card.onclick = () => {
+            state.prefs.wheelStyle = st.id;
+            savePrefs();
+            renderWheelStyleBar();
+            renderWheel();
+            renderAppearance();
+            lucide.createIcons();
+            showToast(`轮盘造型已切换为「${st.name}」`);
+          };
+          styleGrid.appendChild(card);
+        });
+      }
+
+      const palGrid = document.getElementById("palette-grid");
+      palGrid.innerHTML = "";
+      PALETTES.forEach(p => {
+        const active = state.prefs.palette === p.id;
+        const card = document.createElement("button");
+        card.className = "text-left p-4 rounded-2xl surface-subtle transition space-y-2";
+        card.style.outline = active ? "2px solid var(--accent)" : "none";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold">${p.name}</span>
+            ${active ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-soft); color: var(--accent);">已启用</span>` : ""}
+          </div>
+          <p class="text-xs" style="color: var(--text-secondary);">${p.desc}</p>
+          <div class="flex gap-1.5 pt-1">
+            ${p.swatches.map(c => `<span class="w-5 h-5 rounded-full" style="background: ${c};"></span>`).join("")}
+          </div>
+        `;
+        card.onclick = () => {
+          state.prefs.palette = p.id;
+          savePrefs();
+          renderWheel();
+          renderSelectedPanel();
+          renderAppearance();
+          showToast(`轮盘已切换为「${p.name}」配色`);
+        };
+        palGrid.appendChild(card);
+      });
+    }
+
+    // ==================== 10. NAVIGATION & EVENTS ====================
+    function switchView(viewId) {
+      state.activeView = viewId;
+      ["wheel", "timeline", "summary", "patterns", "appearance"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewId);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.view === viewId;
+        btn.style.background = active ? "var(--active-pill)" : "transparent";
+        btn.style.color = active ? "var(--active-pill-text)" : "var(--text-secondary)";
+      });
+
+      if (viewId === "timeline") renderTimeline();
+      if (viewId === "summary") renderSummary();
+      if (viewId === "patterns") renderPatterns();
+      if (viewId === "appearance") renderAppearance();
+      lucide.createIcons();
+    }
+
+    function init() {
+      loadState();
+
+      const coreSel = document.getElementById("timeline-filter-core");
+      WHEEL_DATA.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.zh} (${c.en})`;
+        coreSel.appendChild(opt);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.onclick = () => switchView(btn.dataset.view);
+      });
+      document.getElementById("btn-quick-theme").onclick = () => switchView("appearance");
+
+      document.getElementById("btn-lang-toggle").onclick = () => {
+        state.langMode = state.langMode === "zh" ? "both" : "zh";
+        document.getElementById("lang-label").textContent = state.langMode === "zh" ? "纯中文" : "中 / EN";
+        renderWheel();
+      };
+
+      document.getElementById("btn-prev-week").onclick = () => { state.weekOffset--; renderWeekStrip(); };
+      document.getElementById("btn-next-week").onclick = () => { state.weekOffset++; renderWeekStrip(); };
+      document.getElementById("btn-toggle-month").onclick = () => {
+        state.monthCalOpen = !state.monthCalOpen;
+        if (state.monthCalOpen) {
+          const sd = parseDate(state.selectedDate);
+          state.calYear = sd.getFullYear();
+          state.calMonth = sd.getMonth();
+        }
+        renderMonthCalendar();
+        lucide.createIcons();
+      };
+      document.getElementById("btn-prev-month").onclick = () => {
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        renderMonthCalendar();
+      };
+      document.getElementById("btn-next-month").onclick = () => {
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        renderMonthCalendar();
+      };
+      document.getElementById("btn-cal-today").onclick = () => {
+        state.selectedDate = TODAY_STR;
+        state.weekOffset = 0;
+        const td = parseDate(TODAY_STR);
+        state.calYear = td.getFullYear();
+        state.calMonth = td.getMonth();
+        renderWeekStrip();
+        renderMonthCalendar();
+        renderSelectedPanel();
+      };
+
+      document.querySelectorAll(".slot-tab").forEach(btn => {
+        btn.onclick = () => {
+          state.selectedSlot = btn.dataset.slot;
+          renderSlotTabs();
+          renderSelectedPanel();
+        };
+      });
+
+      document.getElementById("wheel-search").addEventListener("input", e => {
+        state.searchQuery = e.target.value;
+        renderWheel();
+      });
+      document.getElementById("btn-rotate-left").onclick = () => { state.wheelRotation -= 30; renderWheel(); };
+      document.getElementById("btn-rotate-right").onclick = () => { state.wheelRotation += 30; renderWheel(); };
+      document.getElementById("btn-view-mode").onclick = () => {
+        state.wheelViewMode = state.wheelViewMode === "quarter" ? "full" : "quarter";
+        renderWheel();
+      };
+      document.getElementById("btn-zoom-reset").onclick = () => {
+        state.wheelRotation = 0;
+        state.searchQuery = "";
+        document.getElementById("wheel-search").value = "";
+        renderWheel();
+      };
+
+      document.getElementById("intensity-slider").addEventListener("input", e => {
+        state.intensity = Number(e.target.value);
+        updateIntensityLabel(state.intensity);
+      });
+      document.getElementById("btn-clear-selected").onclick = () => {
+        state.selectedEmotions = [];
+        syncWheelSelection();
+        renderSelectedPanel();
+      };
+      document.getElementById("btn-save-entry").onclick = saveCurrentEntry;
+
+      document.getElementById("btn-manage-tags").onclick = openTagManager;
+      document.getElementById("btn-close-tag-modal").onclick = closeTagManager;
+      document.getElementById("btn-done-tag-modal").onclick = closeTagManager;
+      document.getElementById("btn-add-tag").onclick = () => {
+        const nameEl = document.getElementById("new-tag-name");
+        const colorEl = document.getElementById("new-tag-color");
+        const name = nameEl.value.trim();
+        if (!name) { showToast("请输入场景标签名称"); return; }
+        if (state.tags.some(t => t.name === name)) { showToast("该标签已存在"); return; }
+        state.tags.push({ id: "t_" + Date.now(), name, color: colorEl.value });
+        saveTags();
+        nameEl.value = "";
+        renderTagManagerList();
+        renderContextTagsPicker();
+        showToast(`已添加「${name}」`);
+      };
+      document.getElementById("btn-reset-tags").onclick = () => {
+        state.tags = DEFAULT_TAGS.map(t => ({ ...t }));
+        saveTags();
+        renderTagManagerList();
+        renderContextTagsPicker();
+        showToast("已恢复默认场景标签");
+      };
+
+      document.getElementById("timeline-filter-core").onchange = renderTimeline;
+      document.getElementById("timeline-filter-slot").onchange = renderTimeline;
+      document.getElementById("timeline-search").oninput = renderTimeline;
+
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        btn.onclick = () => {
+          state.summaryRange = btn.dataset.range;
+          renderSummary();
+        };
+      });
+
+      document.getElementById("btn-export-json").onclick = () => {
+        const blob = new Blob([JSON.stringify(state.entries, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `feelings-wheel-backup-${TODAY_STR}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("已导出 JSON 备份文件");
+      };
+
+      document.getElementById("input-import-json").onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) throw new Error("Invalid format");
+            state.entries = parsed;
+            saveEntries();
+            renderWeekStrip();
+            renderSelectedPanel();
+            showToast(`成功导入 ${parsed.length} 条记录`);
+          } catch {
+            showToast("导入失败：JSON 格式不正确");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById("btn-load-demo").onclick = () => {
+        state.entries = createDemoEntries();
+        saveEntries();
+        renderWeekStrip();
+        renderSelectedPanel();
+        showToast("已恢复 14 天示例数据");
+      };
+
+      document.getElementById("btn-clear-all").onclick = () => {
+        openConfirm("清空全部记录？", "这将删除本地保存的所有情绪日记数据，无法撤销。", () => {
+          state.entries = [];
+          saveEntries();
+          renderWeekStrip();
+          renderSelectedPanel();
+          showToast("已清空全部记录");
+        });
+      };
+
+      setupWheelDrag();
+      renderWheelStyleBar();
+      renderWeekStrip();
+      renderSlotTabs();
+      renderWheel();
+      renderContextTagsPicker();
+      renderSelectedPanel();
+      switchView("wheel");
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
