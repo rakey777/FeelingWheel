@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="theme-color" content="#f6f4ef" />
   <title>情绪轮盘 · Feelings Wheel 互动日记与规律分析</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -211,6 +212,10 @@
     }
     .animate-pop {
       animation: popIn 0.22s ease-out;
+    }
+    main > section.animate-pop { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
 
     /* ==================== BOTTOM NAV STYLES & HOVER EFFECTS ==================== */
@@ -548,12 +553,34 @@
       color: #38bdf8;
     }
 
+    /* Android WebView / touch-device compatibility */
+    @media (max-width: 640px) {
+      body { -webkit-text-size-adjust: 100%; }
+      button, input, select, textarea { font-size: 16px; }
+      .tl-card { border-radius: var(--radius-card); touch-action: manipulation; }
+      #timeline-list { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+    }
+    @supports (padding: max(0px)) {
+      body { padding-bottom: env(safe-area-inset-bottom); }
+    }
+
     /* ==================== TIMELINE CARD BACKGROUNDS & DESIGNER BORDERS ==================== */
     .tl-card {
       position: relative;
       overflow: visible;
+      isolation: isolate;
+      background-color: transparent !important;
       transition: transform 0.22s ease, box-shadow 0.22s ease;
+      -webkit-transform: translateZ(0);
     }
+    .tl-card-bg-layer { display:block; }
+    .tl-card-bg-layer img {
+      display:block; width:100%; height:100%; min-height:100%;
+      object-fit:cover; object-position:center; border-radius:inherit;
+    }
+    /* 卡片字体通过自定义属性传给所有后代，避免 Tailwind 字体类覆盖选择结果。 */
+    .tl-card-content { font-family: var(--tl-font-family, var(--font-app)) !important; overflow-wrap:anywhere; }
+    .tl-card-content, .tl-card-content * { font-family: var(--tl-font-family, var(--font-app)) !important; }
     #tl-style-preview-wrap {
       min-height: 126px;
       display: flex;
@@ -696,10 +723,21 @@
 
     /* Privacy Blur */
     body.privacy-blurred main,
-    body.privacy-blurred nav {
+    body.privacy-blurred nav,
+    body.privacy-blurred > #timeline-style-modal,
+    body.privacy-blurred > #edit-entry-modal,
+    body.privacy-blurred > #pin-modal,
+    body.privacy-blurred > #confirm-modal,
+    body.privacy-blurred > #toast {
       filter: blur(14px);
       pointer-events: none;
       user-select: none;
+    }
+    body.privacy-blurred::after {
+      content: "隐私保护已启用"; position: fixed; inset: 0; z-index: 999;
+      display: grid; place-items: center; color: #fff; font-size: 14px;
+      font-weight: 600; letter-spacing: .08em; background: rgba(15,23,42,.12);
+      pointer-events: none;
     }
   </style>
 </head>
@@ -1720,12 +1758,12 @@
     ];
 
     const FONT_PRESETS = [
-      { id: "sans", name: "现代黑体", sample: "情绪觉察 · Clear", family: '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif' },
-      { id: "serif", name: "雅致宋体", sample: "纸墨书卷 · Serif", family: '"Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif' },
-      { id: "kai", name: "手账楷体", sample: "温润手写 · KaiTi", family: '"LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif' },
-      { id: "round", name: "圆润可爱", sample: "软萌轻盈 · Round", family: '"YouYuan", "Hiragino Maru Gothic ProN", "PingFang SC", "Quicksand", sans-serif' },
-      { id: "mono", name: "极客等宽", sample: "冷静秩序 · Mono", family: '"JetBrains Mono", "SF Mono", "Menlo", "PingFang SC", monospace' },
-      { id: "art", name: "复古明朝", sample: "典藏印记 · Classic", family: '"Noto Serif SC", "PMingLiU", "Times New Roman", serif' }
+      { id: "sans", name: "现代黑体", sample: "情绪觉察 · Clear", family: '"Inter", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif' },
+      { id: "serif", name: "雅致宋体", sample: "纸墨书卷 · Serif", family: '"Noto Serif CJK SC", "NotoSerifCJKsc", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif' },
+      { id: "kai", name: "手账楷体", sample: "温润手写 · KaiTi", family: '"LXGW WenKai", "KaiTi", "Kaiti SC", "STKaiti", "BiauKai", "Noto Serif CJK SC", serif' },
+      { id: "round", name: "圆润可爱", sample: "软萌轻盈 · Round", family: '"YouYuan", "Hiragino Maru Gothic ProN", "Noto Sans CJK SC", "PingFang SC", "Quicksand", sans-serif' },
+      { id: "mono", name: "极客等宽", sample: "冷静秩序 · Mono", family: '"JetBrains Mono", "Noto Sans Mono CJK SC", "Droid Sans Mono", "SF Mono", "Menlo", monospace' },
+      { id: "art", name: "复古明朝", sample: "典藏印记 · Classic", family: '"Noto Serif CJK SC", "NotoSerifCJKsc", "Source Han Serif SC", "Noto Serif SC", "PMingLiU", "Times New Roman", serif' }
     ];
 
     const TIMELINE_BG_PRESETS = [
@@ -3171,8 +3209,16 @@
           </div>`;
 
         groups[dateStr].forEach(entry => {
-          const styleCfg = entry.cardStyle || state.prefs.timelineCardStyle || DEFAULT_TL_CARD_STYLE;
+          const styleCfg = getEffectiveTimelineCardStyle(entry);
           const resolved = resolveTimelineCardStyle(styleCfg);
+          const activeFont = getAllFonts().find(f => f.id === (styleCfg.fontId && styleCfg.fontId !== "inherit" ? styleCfg.fontId : (state.prefs.globalFont || "sans")));
+          if (activeFont && activeFont.isCustom) injectCustomFontStyle(activeFont);
+          if (activeFont && document.fonts && document.fonts.load) {
+            try {
+              const fontFamily = String(activeFont.family || 'sans-serif');
+              document.fonts.load(`14px ${fontFamily}`).catch(() => {});
+            } catch (_) {}
+          }
           const card = document.createElement("div");
           card.className = `surface-card p-4 tl-card ${resolved.borderClass} ${resolved.toneClass}`;
 
@@ -3190,10 +3236,13 @@
               : `<span class="px-2 py-0.5 rounded-md text-[11px] surface-subtle tl-muted">#${escapeHtml(t)}</span>`;
           }).join("");
 
+          const timelineBgMarkup = (styleCfg.bgType === "image" && styleCfg.imageData)
+            ? `<div class="tl-card-bg-layer"><img src="${String(styleCfg.imageData).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "%3C")}" alt="" aria-hidden="true" /></div>`
+            : `<div class="tl-card-bg-layer" style="${resolved.bgStyle}"></div>`;
           card.innerHTML = `
-            <div class="tl-card-bg-layer" style="${resolved.bgStyle}"></div>
+            ${timelineBgMarkup}
             <div class="tl-card-overlay" style="${resolved.overlayStyle}"></div>
-            <div class="tl-card-content flex flex-col sm:flex-row sm:items-start justify-between gap-3" style="${resolved.fontStyle}">
+            <div class="tl-card-content flex flex-col sm:flex-row sm:items-start justify-between gap-3" style="--tl-font-family: ${escapeHtml((getAllFonts().find(f => f.id === styleCfg.fontId && styleCfg.fontId !== "inherit") || getAllFonts().find(f => f.id === (state.prefs.globalFont || "sans")) || FONT_PRESETS[0]).family)}; ${resolved.fontStyle}">
               <div class="space-y-2 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs font-semibold px-2 py-0.5 rounded-lg" style="background: var(--accent-soft); color: var(--accent);">${SLOT_META[entry.slot]?.label || entry.slot}</span>
@@ -3342,7 +3391,9 @@
     async function exportEntryCardImage(entryId) {
       const entry = state.entries.find(e => e.id === entryId);
       if (!entry) return;
-      const styleCfg = { ...DEFAULT_TL_CARD_STYLE, ...(entry.cardStyle || state.prefs.timelineCardStyle || {}) };
+      try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const styleCfg = getEffectiveTimelineCardStyle(entry);
       const canvas = document.createElement("canvas");
       const W = 800, H = 480;
       canvas.width = W;
@@ -3438,7 +3489,14 @@
         const w = ctx.measureText(em.zh).width + 32;
         ctx.fillStyle = getEmotionColor(id);
         ctx.beginPath();
-        ctx.roundRect(px, py, w, 38, 19);
+        if (typeof ctx.roundRect === "function") ctx.roundRect(px, py, w, 38, 19);
+        else {
+          const r = 19, x = px, y = py, ww = w, hh = 38;
+          ctx.moveTo(x+r,y); ctx.lineTo(x+ww-r,y); ctx.quadraticCurveTo(x+ww,y,x+ww,y+r);
+          ctx.lineTo(x+ww,y+hh-r); ctx.quadraticCurveTo(x+ww,y+hh,x+ww-r,y+hh);
+          ctx.lineTo(x+r,y+hh); ctx.quadraticCurveTo(x,y+hh,x,y+hh-r);
+          ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+        }
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.fillText(em.zh, px + 16, py + 26);
@@ -3469,16 +3527,57 @@
         ctx.fillText(entry.tags.map(t => `#${t}`).join("   "), 56, H - 54);
       }
 
-      const link = document.createElement("a");
-      link.download = `feelings-card-${entry.date}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      showToast("已导出时间线分享卡片图 ✓");
+      const blob = await new Promise((resolve, reject) => {
+        if (canvas.toBlob) canvas.toBlob(b => b ? resolve(b) : reject(new Error("PNG 生成失败")), "image/png");
+        else {
+          try {
+            const data = canvas.toDataURL("image/png"), raw = atob(data.split(",")[1]);
+            const bytes = new Uint8Array(raw.length);
+            for (let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+            resolve(new Blob([bytes], {type:"image/png"}));
+          } catch (err) { reject(err); }
+        }
+      });
+      const fileName = `feelings-card-${entry.date}.png`;
+      let shared = false;
+      try {
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "情绪记录卡片" });
+          shared = true;
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === "AbortError") return;
+      }
+      if (!shared) {
+        const url = URL.createObjectURL(blob), link = document.createElement("a");
+        link.href = url; link.download = fileName; link.style.display = "none";
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        if (/Android/i.test(navigator.userAgent)) {
+          showToast("图片已生成；若应用内下载受限，请使用系统分享或在浏览器中打开");
+        } else showToast("已导出时间线分享卡片图 ✓");
+      } else showToast("已打开系统分享面板");
+      } catch (err) {
+        console.error("卡片导出失败：", err);
+        showToast("卡片导出失败，请稍后重试");
+      }
     }
 
     // ==================== 6.2 TIMELINE CARD STYLE & BORDERS ====================
     let tlStyleTargetEntryId = null;
     let draftTlStyle = { ...DEFAULT_TL_CARD_STYLE };
+
+    function getEffectiveTimelineCardStyle(entry) {
+      const globalStyle = state.prefs.timelineCardStyle || DEFAULT_TL_CARD_STYLE;
+      const personalStyle = entry && entry.cardStyle ? entry.cardStyle : {};
+      const merged = { ...DEFAULT_TL_CARD_STYLE, ...globalStyle, ...personalStyle };
+      // 单条记录只设置背景/边框时，字体继续跟随全部时间线卡片的字体。
+      if (!personalStyle.fontId || personalStyle.fontId === "inherit") {
+        merged.fontId = globalStyle.fontId || "inherit";
+      }
+      return merged;
+    }
 
     function resolveTimelineCardStyle(cfg) {
       const c = { ...DEFAULT_TL_CARD_STYLE, ...(cfg || {}) };
@@ -3487,8 +3586,8 @@
       let tone = c.textTone || "auto";
 
       if (c.bgType === "image" && c.imageData) {
-        const safeUrl = String(c.imageData).replace(/"/g, '\"');
-        bgStyle = `background-image: url("${safeUrl}");`;
+        const safeUrl = String(c.imageData).replace(/\\/g, "%5C").replace(/"/g, "%22").replace(/[\r\n]/g, "");
+        bgStyle = `background-image: url("${safeUrl}"); background-size: cover; background-position: center; background-repeat: no-repeat;`;
         const alpha = Math.max(0, Math.min(0.85, Number(c.imageOverlay ?? 0.45)));
         if (tone === "light") {
           overlayStyle = `background: rgba(15, 23, 42, ${alpha});`;
@@ -3513,7 +3612,9 @@
       const borderClass = `tl-border-${c.borderId || "none"}`;
       const toneClass = tone === "light" ? "tl-tone-light" : (tone === "dark" ? "tl-tone-dark" : "");
       const fontObj = c.fontId && c.fontId !== "inherit" ? getAllFonts().find(f => f.id === c.fontId) : null;
-      const fontStyle = fontObj ? `font-family: ${fontObj.family};` : "";
+      if (fontObj && fontObj.isCustom) injectCustomFontStyle(fontObj);
+      const chosenFont = fontObj || getAllFonts().find(f => f.id === (state.prefs.globalFont || "sans"));
+      const fontStyle = chosenFont ? `font-family: ${chosenFont.family};` : "";
       return { bgStyle, overlayStyle, borderClass, toneClass, fontStyle };
     }
 
@@ -3534,7 +3635,13 @@
       bg.setAttribute("style", resolved.bgStyle);
       ov.setAttribute("style", resolved.overlayStyle);
       const contentEl = document.getElementById("tl-preview-content");
-      if (contentEl) contentEl.setAttribute("style", resolved.fontStyle);
+      if (contentEl) {
+        const fontObj = (draftTlStyle.fontId && draftTlStyle.fontId !== "inherit")
+          ? getAllFonts().find(f => f.id === draftTlStyle.fontId)
+          : getAllFonts().find(f => f.id === (state.prefs.globalFont || "sans"));
+        const family = (fontObj || FONT_PRESETS[0]).family;
+        contentEl.setAttribute("style", `--tl-font-family: ${family}; ${resolved.fontStyle}`);
+      }
       const clearImgBtn = document.getElementById("btn-clear-tl-image");
       if (clearImgBtn) clearImgBtn.classList.toggle("hidden", !(draftTlStyle.bgType === "image" && draftTlStyle.imageData));
     }
@@ -3621,8 +3728,12 @@
         `;
         btn.onclick = () => {
           draftTlStyle.fontId = f.id;
+          if (f.isCustom) injectCustomFontStyle(f);
           renderTlFontPresets();
           updateTlStylePreview();
+          if (document.fonts && f.family) {
+            document.fonts.load(`16px ${f.family}`).then(() => updateTlStylePreview()).catch(() => updateTlStylePreview());
+          }
         };
         box.appendChild(btn);
       });
@@ -3700,28 +3811,34 @@
       modal.classList.remove("flex");
     }
 
-    function compressImageToDataUrl(file, maxSize = 900) {
+    function compressImageToDataUrl(file, maxSize = 1000) {
       return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+          reject(new Error("请选择有效的图片文件")); return;
+        }
         const reader = new FileReader();
-        reader.onload = e => {
+        reader.onerror = () => reject(new Error("文件读取失败"));
+        reader.onload = () => {
           const img = new Image();
+          img.onerror = () => reject(new Error("图片解码失败"));
           img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxSize || h > maxSize) {
-              if (w >= h) { h = Math.round(h * maxSize / w); w = maxSize; }
-              else { w = Math.round(w * maxSize / h); h = maxSize; }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.8));
+            try {
+              const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+              const ratio = Math.min(1, maxSize / Math.max(iw, ih));
+              const w = Math.max(1, Math.round(iw * ratio)), h = Math.max(1, Math.round(ih * ratio));
+              const canvas = document.createElement("canvas");
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext("2d", { alpha: false });
+              if (!ctx) throw new Error("无法创建图片画布");
+              ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.76);
+              if (!dataUrl || dataUrl === "data:,") throw new Error("图片转换失败");
+              resolve(dataUrl);
+            } catch (err) { reject(err); }
           };
-          img.onerror = reject;
-          img.src = e.target.result;
+          img.src = reader.result;
         };
-        reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
@@ -4009,6 +4126,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           plugins: { legend: { position: "right", labels: { color: getComputedStyle(document.body).getPropertyValue("--text-primary").trim(), boxWidth: 12 } } }
         }
       });
@@ -4049,6 +4167,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           scales: {
             y: { min: 0, max: 5.5, ticks: { color: textColor } },
             x: { ticks: { color: textColor } }
@@ -4171,6 +4290,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           scales: { x: { ticks: { color: textColor } }, y: { beginAtZero: true, ticks: { color: textColor, stepSize: 1 } } },
           plugins: { legend: { labels: { color: textColor } } }
         }
@@ -4198,6 +4318,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           scales: { x: { ticks: { color: textColor } }, y: { min: 0, max: 5, ticks: { color: textColor } } },
           plugins: { legend: { labels: { color: textColor } } }
         }
@@ -4308,7 +4429,9 @@
       } else if (fontObj.sourceType === "data" && fontObj.dataUrl) {
         const st = document.createElement("style");
         st.id = elId;
-        st.textContent = `@font-face { font-family: "${fontObj.rawFamily}"; src: url("${fontObj.dataUrl}"); font-display: swap; }`;
+        const ext = (fontObj.fileName || "").toLowerCase();
+        const format = ext.endsWith(".woff2") ? ' format("woff2")' : (ext.endsWith(".woff") ? ' format("woff")' : (ext.endsWith(".otf") ? ' format("opentype")' : ' format("truetype")'));
+        st.textContent = `@font-face { font-family: "${fontObj.rawFamily}"; src: url("${fontObj.dataUrl}")${format}; font-style: normal; font-weight: 100 900; font-display: swap; }`;
         document.head.appendChild(st);
       }
     }
@@ -4916,8 +5039,11 @@
         const a = document.createElement("a");
         a.href = url;
         a.download = `feelings-wheel-backup-${getTodayStr()}.json`;
+        a.style.display = "none";
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(url);
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
         showToast("已导出 JSON 备份文件");
       };
 
@@ -5033,9 +5159,10 @@
           const dataUrl = await compressImageToDataUrl(file);
           draftTlStyle.bgType = "image";
           draftTlStyle.imageData = dataUrl;
+          draftTlStyle.imageOverlay = Number(document.getElementById("tl-image-overlay").value) / 100;
           renderTlPresetColors();
           updateTlStylePreview();
-          showToast("已载入背景图片");
+          showToast("背景图片已载入预览，点击“保存并应用”后生效");
         } catch {
           showToast("图片读取失败，请换一张图片重试");
         }
@@ -5204,20 +5331,24 @@
         m.classList.remove("flex");
         showToast("已开启 4 位本地密码锁 ✓");
       };
+      const setPrivacyBlur = shouldBlur => {
+        document.body.classList.toggle("privacy-blurred", !!(state.prefs.privacyBlur && shouldBlur));
+      };
       document.getElementById("toggle-privacy-blur").onchange = e => {
         state.prefs.privacyBlur = e.target.checked;
         savePrefs();
+        setPrivacyBlur(document.hidden || !document.hasFocus());
         showToast(e.target.checked ? "已开启切出自动模糊保护" : "已关闭切出自动模糊");
       };
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          if (state.prefs.privacyBlur) document.body.classList.add("privacy-blurred");
-        } else {
-          document.body.classList.remove("privacy-blurred");
-          syncRealTimeDateIfNeeded();
-        }
-      });
+      const refreshPrivacyBlur = () => {
+        setPrivacyBlur(document.hidden || !document.hasFocus());
+        if (!document.hidden && document.hasFocus()) syncRealTimeDateIfNeeded();
+      };
+      document.addEventListener("visibilitychange", refreshPrivacyBlur);
+      window.addEventListener("blur", () => setPrivacyBlur(true));
+      window.addEventListener("focus", () => setPrivacyBlur(false));
+      window.addEventListener("pagehide", () => setPrivacyBlur(true));
+      window.addEventListener("pageshow", () => setPrivacyBlur(false));
 
       document.getElementById("input-import-font-file").onchange = e => {
         const file = e.target.files[0];
@@ -5236,6 +5367,7 @@
             id,
             name: baseName,
             rawFamily,
+            fileName: file.name,
             family: `"${rawFamily}", "PingFang SC", sans-serif`,
             sample: `${baseName} · 情绪 Abc`,
             sourceType: "data",
